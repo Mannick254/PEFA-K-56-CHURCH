@@ -7,6 +7,11 @@ import styles from '../styles/ChurchDepartment.module.css';
 import { STATIC_MINISTRIES } from '../data/ministries';
 import Seo from '../components/Seo';
 
+const toSlug = (name) => {
+  if (!name) return '';
+  return name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+};
+
 const IconRenderer = ({ iconName, size = 20 }) => {
   const IconComponent = Icons[iconName] || Icons.Sparkles;
   return <IconComponent size={size} />;
@@ -72,14 +77,23 @@ const ChurchDepartment = () => {
   const { data: departments, isLoading } = useDepartments();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [isToolbarExpanded, setIsToolbarExpanded] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
-  // Extract unique categories for newsroom pill filter
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    checkIsMobile();
+    window.addEventListener('resize', checkIsMobile);
+    return () => window.removeEventListener('resize', checkIsMobile);
+  }, []);
+
   const categories = useMemo(() => {
     const cats = new Set(departments.map(d => d.category || 'Ministry'));
     return ['All', ...Array.from(cats)];
   }, [departments]);
 
-  // Filter departments based on search string and category
   const filteredDepartments = useMemo(() => {
     return departments.filter(dept => {
       const matchesSearch = dept.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -90,18 +104,56 @@ const ChurchDepartment = () => {
   }, [departments, searchQuery, selectedCategory]);
 
   const cardVariants = {
-    hidden: { opacity: 0, y: 15 },
+    hidden: { opacity: 0, y: 20, scale: 0.98 },
     visible: (i) => ({
       opacity: 1,
       y: 0,
+      scale: 1,
       transition: {
-        delay: i * 0.04,
-        duration: 0.35,
+        delay: i * 0.05,
+        duration: 0.4,
         ease: [0.16, 1, 0.3, 1]
       }
     }),
-    exit: { opacity: 0, scale: 0.98, transition: { duration: 0.2 } }
+    exit: { opacity: 0, y: -10, scale: 0.95, transition: { duration: 0.2 } }
   };
+
+  const getCardLayout = (index) => {
+    const pattern = [
+      styles.cardLayoutDefault, // 1
+      styles.cardLayoutSpan,    // 2 (Spans 2 columns)
+      styles.cardLayoutDefault, // 3
+      styles.cardLayoutDefault, // 4
+      styles.cardLayoutDefault, // 5
+      styles.cardLayoutRow,     // 6 (Full-width row)
+      styles.cardLayoutSpan,    // 7 (Spans 2 columns)
+      styles.cardLayoutDefault, // 8
+    ];
+    return pattern[index % pattern.length] || styles.cardLayoutDefault;
+  };
+
+  const leadDepartment = useMemo(() => {
+    if (isLoading || searchQuery || selectedCategory !== 'All' || filteredDepartments.length === 0) {
+        return null;
+    }
+    return filteredDepartments[0];
+  }, [isLoading, searchQuery, selectedCategory, filteredDepartments]);
+
+  const featuredDepartments = useMemo(() => {
+      const leadId = leadDepartment ? leadDepartment.id : null;
+      const candidates = departments.filter(d => d.id !== leadId && d.image);
+      return [...candidates].sort(() => 0.5 - Math.random()).slice(0, 4);
+  }, [departments, leadDepartment]);
+
+  const departmentsForGrid = useMemo(() => {
+    const excludedIds = new Set(featuredDepartments.map(d => d.id));
+
+    if (!isMobile && leadDepartment) {
+        excludedIds.add(leadDepartment.id);
+    }
+
+    return filteredDepartments.filter(d => !excludedIds.has(d.id));
+  }, [filteredDepartments, leadDepartment, featuredDepartments, isMobile]);
 
   return (
     <>
@@ -111,16 +163,7 @@ const ChurchDepartment = () => {
       />
       
       <section className={styles.wrapper}>
-        {/* Top Ticker / Breaking Header Bar */}
-        <div className={styles.tickerBar}>
-          <div className={styles.tickerInner}>
-            <span className={styles.tickerTag}>DIRECTORIES & MINISTRIES</span>
-            <span className={styles.tickerText}>Explore serving teams, community outreach, and ministry leads.</span>
-          </div>
-        </div>
-
         <div className={styles.container}>
-          {/* Main Editorial Hero Banner */}
           <header className={styles.header}>
             <div className={styles.headerHeadlineGroup}>
               <span className={styles.kicker}>PEFA KAWANGWARE 56</span>
@@ -130,8 +173,16 @@ const ChurchDepartment = () => {
               </p>
             </div>
 
-            {/* Newsroom Filter & Search Toolbar */}
-            <div className={styles.filterToolbar}>
+            <div className={styles.mobileActions}>
+                <a href="#directory-grid" className={styles.cnnMobileBtn}>
+                    <Icons.ArrowDown size={16} /> View Directory
+                </a>
+                <button className={styles.mobileFilterBtn} onClick={() => setIsToolbarExpanded(!isToolbarExpanded)}>
+                    <Icons.SlidersHorizontal size={16} /> Filter & Search
+                </button>
+            </div>
+
+            <div className={`${styles.filterToolbar} ${isToolbarExpanded ? styles.toolbarExpanded : ''}`}>
               <div className={styles.searchBox}>
                 <Icons.Search size={16} className={styles.searchIcon} />
                 <input 
@@ -162,89 +213,111 @@ const ChurchDepartment = () => {
             </div>
           </header>
 
-          {/* Featured / Lead Department Banner (First result when unfiltered) */}
-          {!isLoading && filteredDepartments.length > 0 && !searchQuery && selectedCategory === 'All' && (
-            <motion.div 
-              className={styles.leadFeatureCard}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-            >
-              <Link to={`/church-department-reader/${filteredDepartments[0].id}`} className={styles.leadLink}>
-                <div className={styles.leadImageWrapper}>
-                  <img src={filteredDepartments[0].image} alt={filteredDepartments[0].name} className={styles.leadImage} />
-                  <span className={styles.leadBadge}>FEATURED MINISTRY</span>
-                </div>
-                <div className={styles.leadContent}>
-                  <div className={styles.leadHeader}>
-                    <IconRenderer iconName={filteredDepartments[0].iconName} size={22} />
-                    <span className={styles.leadCategory}>{filteredDepartments[0].category || 'Ministry'}</span>
+          <div className={styles.contentGrid}>
+            <main id="directory-grid">
+              {leadDepartment && !isMobile && (
+                <motion.div 
+                  className={styles.leadFeatureCard}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <Link to={`/church-department-reader/${toSlug(leadDepartment.name)}`} className={styles.leadLink}>
+                    <div className={styles.leadImageWrapper}>
+                      <img src={leadDepartment.image} alt={leadDepartment.name} className={styles.leadImage} />
+                      <span className={styles.leadBadge}>FEATURED MINISTRY</span>
+                    </div>
+                    <div className={styles.leadContent}>
+                      <div className={styles.leadHeader}>
+                        <IconRenderer iconName={leadDepartment.iconName} size={22} />
+                        <span className={styles.leadCategory}>{leadDepartment.category || 'Ministry'}</span>
+                      </div>
+                      <h2 className={styles.leadTitle}>{leadDepartment.name}</h2>
+                      <p className={styles.leadDescription}>
+                        {leadDepartment.description}
+                      </p>
+                      <span className={styles.leadAction}>
+                        Read Full Dispatch <Icons.ArrowRight size={16} />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              )}
+
+              <div className={styles.departmentGrid}>
+                {isLoading ? (
+                  Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
+                ) : departmentsForGrid.length === 0 ? (
+                  <div className={styles.noResults}>
+                    <Icons.AlertCircle size={32} />
+                    <h3>No departments match your filter</h3>
+                    <p>Try clearing your search terms or choosing another category.</p>
+                    <button onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }} className={styles.resetBtn}>
+                      Reset Filters
+                    </button>
                   </div>
-                  <h2 className={styles.leadTitle}>{filteredDepartments[0].name}</h2>
-                  <p className={styles.leadDescription}>
-                    {filteredDepartments[0].description.length > 180 
-                      ? `${filteredDepartments[0].description.substring(0, 180)}...` 
-                      : filteredDepartments[0].description}
-                  </p>
-                  <span className={styles.leadAction}>
-                    Read Full Dispatch <Icons.ArrowRight size={16} />
-                  </span>
-                </div>
-              </Link>
-            </motion.div>
-          )}
+                ) : (
+                  <AnimatePresence mode="popLayout">
+                    {departmentsForGrid.map((dept, index) => {
+                      const cardLayoutClass = getCardLayout(index);
 
-          {/* Grid Layout for Department Cards */}
-          <div className={styles.departmentGrid}>
-            {isLoading ? (
-              Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
-            ) : filteredDepartments.length === 0 ? (
-              <div className={styles.noResults}>
-                <Icons.AlertCircle size={32} />
-                <h3>No departments match your filter</h3>
-                <p>Try clearing your search terms or choosing another category.</p>
-                <button onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }} className={styles.resetBtn}>
-                  Reset Filters
-                </button>
+                      return (
+                        <motion.div
+                          key={dept.id}
+                          custom={index}
+                          variants={cardVariants}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                          layout
+                          className={cardLayoutClass}
+                        >
+                          <Link to={`/church-department-reader/${toSlug(dept.name)}`} className={styles.card}>
+                            <div className={styles.imageWrapper}>
+                              <img src={dept.image} alt={dept.name} className={styles.cardImage} loading="lazy" />
+                              <div className={styles.iconBadge}>
+                                <IconRenderer iconName={dept.iconName} size={18} />
+                              </div>
+                            </div>
+
+                            <div className={styles.cardContent}>
+                              <span className={styles.cardTag}>{dept.category || 'Ministry'}</span>
+                              <h3 className={styles.cardTitle}>{dept.name}</h3>
+                              <p className={styles.cardDescription}>
+                                {dept.description}
+                              </p>
+                              <span className={styles.cardAction}>
+                                Learn More <Icons.ChevronRight size={15} />
+                              </span>
+                            </div>
+                          </Link>
+                        </motion.div>
+                      )}
+                    )}
+                  </AnimatePresence>
+                )}
               </div>
-            ) : (
-              <AnimatePresence mode="popLayout">
-                {/* Skip first item on default view since it's displayed as Lead Feature */}
-                {(searchQuery || selectedCategory !== 'All' ? filteredDepartments : filteredDepartments.slice(1)).map((dept, index) => (
-                  <motion.div
-                    key={dept.id}
-                    custom={index}
-                    variants={cardVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    layout
-                  >
-                    <Link to={`/church-department-reader/${dept.id}`} className={styles.card}>
-                      <div className={styles.imageWrapper}>
-                        <img src={dept.image} alt={dept.name} className={styles.cardImage} loading="lazy" />
-                        <div className={styles.iconBadge}>
-                          <IconRenderer iconName={dept.iconName} size={18} />
-                        </div>
-                      </div>
-
-                      <div className={styles.cardContent}>
-                        <span className={styles.cardTag}>{dept.category || 'Ministry'}</span>
-                        <h3 className={styles.cardTitle}>{dept.name}</h3>
-                        <p className={styles.cardDescription}>
-                          {dept.description.length > 95 
-                            ? `${dept.description.substring(0, 95)}...` 
-                            : dept.description}
-                        </p>
-                        <span className={styles.cardAction}>
-                          Learn More <Icons.ChevronRight size={15} />
-                        </span>
-                      </div>
-                    </Link>
-                  </motion.div>
+            </main>
+            
+            <aside className={styles.sidebar}>
+              <div className={styles.sidebarHeader}>
+                <Icons.Star size={20} className={styles.sidebarIcon} />
+                <h3>Featured Ministries</h3>
+              </div>
+              <div className={styles.sideCardsContainer}>
+                {featuredDepartments.map(dept => (
+                  <Link to={`/church-department-reader/${toSlug(dept.name)}`} key={dept.id} className={styles.sideCard}>
+                    <div className={styles.sideCardImageWrapper}>
+                      <img src={dept.image} alt={dept.name} className={styles.sideCardImage} />
+                    </div>
+                    <div className={styles.sideCardContent}>
+                      <span className={styles.sideCardTag}>{dept.category}</span>
+                      <h4 className={styles.sideCardTitle}>{dept.name}</h4>
+                    </div>
+                  </Link>
                 ))}
-              </AnimatePresence>
-            )}
+              </div>
+            </aside>
           </div>
         </div>
       </section>

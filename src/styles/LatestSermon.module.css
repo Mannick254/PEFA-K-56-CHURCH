@@ -1,197 +1,153 @@
 /* ==========================================================================
-   CONTAINER & HEADER
+   LATEST SERMONS - AL JAZEERA EDITORIAL MODULE STYLESHEET
    ========================================================================== */
+
    .container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 2rem 1rem;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #1f2937;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 2rem clamp(1.25rem, 3.5vw, 4rem);
+    box-sizing: border-box;
+    background-color: #f7f8f9;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow-wrap: break-word;
   }
   
+  /* Loader & Empty States */
+  .loaderContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 45vh;
+    gap: 1rem;
+    color: #555555;
+    text-align: center;
+  }
+  
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e5e7eb;
+    border-top-color: #004834; /* Al Jazeera Deep Green */
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  
+  .noData {
+    padding: 2rem;
+    text-align: center;
+    color: #555555;
+    background-color: #ffffff;
+    border: 1px solid #e2e4e7;
+  }
+  
+  /* Header */
   .header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #e5e7eb;
-    padding-bottom: 0.75rem;
-    margin-bottom: 1.5rem;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    border-bottom: 2px solid #111111;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
   }
   
   .headerTitleGroup {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    min-width: 0;
   }
   
   .liveBadge {
-    background-color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    background-color: #d9222a; /* Al Jazeera Red */
     color: #ffffff;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    animation: pulse 2s infinite;
-  }
-  
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
+    padding: 0.25rem 0.6rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   
   .title {
-    font-size: 1.75rem;
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
     font-weight: 800;
-    color: #111827;
-    margin: 0;
+    line-height: 1.15;
     letter-spacing: -0.02em;
+    color: #111111;
+    margin: 0;
   }
   
   .viewAllLink {
-    color: #2563eb;
-    font-weight: 600;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #004834;
     text-decoration: none;
-    font-size: 0.9rem;
-    transition: color 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color 0.15s ease;
   }
   
   .viewAllLink:hover {
-    color: #1d4ed8;
+    color: #111111;
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
   
-  /* ==========================================================================
-     MAIN SECTION (HERO + SIDE FEED)
-     ========================================================================== */
+  /* Main Layout: Hero + Side Feed */
   .mainLayout {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  
-  @media (min-width: 1024px) {
-    .mainLayout {
-      flex-direction: row;
-    }
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+    gap: 2.25rem;
+    align-items: start;
+    width: 100%;
+    min-width: 0;
   }
   
   .heroWrapper {
-    flex: 2;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-  }
-  
-  .sideFeed {
-    flex: 1;
-    background: #f9fafb;
-    border-radius: 12px;
-    padding: 1.25rem;
-    border: 1px solid #e5e7eb;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .sideFeedTitle {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #111827;
-    margin-top: 0;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #e5e7eb;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  
-  .sideFeedList {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    min-width: 0;
   }
   
-  /* ==========================================================================
-     CARDS & VARIANTS
-     ========================================================================== */
+  /* Base Card */
   .card {
-    display: flex;
-    flex-direction: column;
-    border-radius: 10px;
-    overflow: hidden;
     background-color: #ffffff;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  
-  .card:hover {
-    transform: translateY(-2px);
-  }
-  
-  /* 1. HERO CARD (Bigger Main Card) */
-  .heroCard {
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-  }
-  
-  .heroCard .mediaContainer {
-    aspect-ratio: 16 / 9;
-    position: relative;
-    background-color: #000;
+    border: 1px solid #e2e4e7;
     overflow: hidden;
+    min-width: 0;
   }
   
-  /* 2. COMPACT SIDE CARD (CNN Horizontal Feed) */
-  .compactHorizontal {
-    flex-direction: row;
-    gap: 0.75rem;
-    background: transparent;
-    padding: 0.5rem;
-    border-radius: 8px;
-    transition: background-color 0.2s ease;
-  }
-  
-  .compactHorizontal:hover {
-    background-color: #f3f4f6;
-  }
-  
-  .compactHorizontal .mediaContainer {
-    width: 120px;
-    height: 80px;
-    flex-shrink: 0;
-    border-radius: 6px;
-    overflow: hidden;
+  .mediaContainer {
     position: relative;
-    background-color: #000;
-  }
-  
-  /* 3. GRID CARD (Bottom Multi-column Cards) */
-  .gridCard {
-    border: 1px solid #e5e7eb;
-    height: 100%;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  }
-  
-  .gridCard:hover {
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  }
-  
-  .gridCard .mediaContainer {
-    aspect-ratio: 16 / 9;
-    position: relative;
-    background-color: #000;
+    width: 100%;
+    background-color: #111111;
     overflow: hidden;
+    min-width: 0;
   }
   
-  /* ==========================================================================
-     MEDIA / THUMBNAILS & OVERLAYS
-     ========================================================================== */
   .mediaLink {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
-    position: relative;
-    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
   }
   
   .thumbnail {
@@ -199,111 +155,104 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.3s ease;
-  }
-  
-  .card:hover .thumbnail {
-    transform: scale(1.04);
+    transition: transform 0.35s ease;
   }
   
   .videoPlayer {
     width: 100%;
     height: 100%;
     border: none;
+    display: block;
   }
   
   .overlayGradient {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, transparent 60%);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.1) 60%);
     pointer-events: none;
-  }
-  
-  .playIconWrapper {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(0, 0, 0, 0.5);
-    border: none;
-    border-radius: 50%;
-    color: #ffffff;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    width: 52px;
-    height: 52px;
-    transition: transform 0.2s ease, background-color 0.2s ease;
-  }
-  
-  .compactHorizontal .playIconWrapper {
-    width: 32px;
-    height: 32px;
-  }
-  
-  .playIconWrapper:hover {
-    transform: translate(-50%, -50%) scale(1.1);
-    background-color: #dc2626;
   }
   
   .seriesTag {
     position: absolute;
     top: 0.75rem;
     left: 0.75rem;
-    background: rgba(0, 0, 0, 0.75);
+    background-color: #004834;
     color: #ffffff;
     font-size: 0.7rem;
     font-weight: 700;
-    padding: 0.25rem 0.6rem;
-    border-radius: 4px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    backdrop-filter: blur(4px);
+    padding: 0.25rem 0.55rem;
+    line-height: 1.2;
+    max-width: calc(100% - 1.5rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    z-index: 2;
   }
   
-  /* ==========================================================================
-     CARD CONTENT & TYPOGRAPHY
-     ========================================================================== */
+  .playIconWrapper {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #ffffff;
+    z-index: 2;
+    transition: transform 0.2s ease;
+  }
+  
+  .playIconWrapper:hover {
+    transform: scale(1.08);
+  }
+  
+  .playIcon {
+    color: #ffffff;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+  }
+  
   .content {
-    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    flex-grow: 1;
-  }
-  
-  .compactHorizontal .content {
-    padding: 0;
-    justify-content: center;
+    padding: 1.25rem;
+    min-width: 0;
   }
   
   .metaTop {
     display: flex;
-    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.85rem;
     font-size: 0.75rem;
-    color: #6b7280;
-    font-weight: 500;
+    line-height: 1.3;
+    color: #666666;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
   }
   
   .metaItem {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.3rem;
+    white-space: nowrap;
   }
   
   .sermonTitle {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-    line-height: 1.3;
-    color: #111827;
-  }
-  
-  .compactHorizontal .sermonTitle {
-    font-size: 0.9rem;
-    line-height: 1.25;
+    font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: -0.01em;
+    color: #111111;
+    margin: 0 0 0.5rem 0;
+    overflow-wrap: break-word;
   }
   
   .sermonTitle a {
@@ -313,147 +262,408 @@
   }
   
   .sermonTitle a:hover {
-    color: #2563eb;
+    color: #004834;
   }
   
   .preacherMeta {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.85rem;
-    color: #4b5563;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #004834;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   
   .description {
-    font-size: 0.875rem;
-    color: #4b5563;
-    line-height: 1.5;
-    margin-top: 0.35rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: clamp(0.925rem, 1.1vw, 1rem);
+    color: #4a4a4a;
+    line-height: 1.55;
+    margin: 0.75rem 0 0 0;
+    max-width: 62ch;
   }
   
-  /* ==========================================================================
-     CAROUSEL NAV CONTROLS
-     ========================================================================== */
+  /* Hero Card Variant */
+  .card.heroCard .mediaContainer,
+  .card.heroCard .videoPlayer {
+    aspect-ratio: 16 / 9;
+  }
+  
+  .card.heroCard:hover .thumbnail {
+    transform: scale(1.02);
+  }
+  
+  .card.heroCard .content {
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  
+  .card.heroCard .sermonTitle {
+    font-size: clamp(1.45rem, 2.3vw, 2.1rem);
+    max-width: 28ch;
+  }
+  
+  /* Carousel Controls */
   .carouselControls {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 0.75rem;
-    padding: 0 0.25rem;
+    gap: 1rem;
+    background-color: #ffffff;
+    border: 1px solid #e2e4e7;
+    padding: 0.55rem 0.9rem;
   }
   
   .controlBtn {
-    background: #ffffff;
-    border: 1px solid #d1d5db;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 34px;
+    height: 34px;
+    background-color: #f7f8f9;
+    color: #111111;
+    border: 1px solid #d5d8dc;
     cursor: pointer;
-    color: #374151;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
   }
   
   .controlBtn:hover {
-    background-color: #f3f4f6;
-    border-color: #9ca3af;
-    color: #111827;
+    background-color: #004834;
+    border-color: #004834;
+    color: #ffffff;
   }
   
   .dots {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
   
   .dot {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background-color: #d1d5db;
     border: none;
-    cursor: pointer;
     padding: 0;
-    transition: all 0.3s ease;
+    background-color: #cbd5e1;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
   }
   
   .activeDot {
-    background-color: #dc2626;
-    width: 22px;
-    border-radius: 10px;
+    background-color: #004834;
+    transform: scale(1.2);
   }
   
-  /* ==========================================================================
-     BOTTOM GRID SECTION
-     ========================================================================== */
+  /* Side Feed (Up Next) */
+  .sideFeed {
+    background-color: #ffffff;
+    border: 1px solid #e2e4e7;
+    border-top: 3px solid #004834;
+    padding: 1.35rem;
+    min-width: 0;
+  }
+  
+  .sideFeedTitle {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #111111;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 0.65rem;
+    margin: 0 0 1.15rem 0;
+  }
+  
+  .sideFeedList {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+  
+  .card.compactHorizontal {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #eceef1;
+    padding-bottom: 1.15rem;
+  }
+  
+  .card.compactHorizontal:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  
+  .card.compactHorizontal .mediaContainer,
+  .card.compactHorizontal .videoPlayer {
+    aspect-ratio: 16 / 9;
+  }
+  
+  .card.compactHorizontal .seriesTag {
+    display: none;
+  }
+  
+  .card.compactHorizontal .playIconWrapper svg {
+    width: 30px;
+    height: 30px;
+  }
+  
+  .card.compactHorizontal .content {
+    padding: 0;
+  }
+  
+  .card.compactHorizontal .sermonTitle {
+    font-size: 0.95rem;
+    line-height: 1.3;
+    margin-bottom: 0.35rem;
+    max-width: 30ch;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  /* Bottom Section: Compact Al Jazeera Explainer Style (Recent Series - 50% Reduced) */
   .bottomSection {
-    margin-top: 2.5rem;
+    margin-top: 2rem;
   }
   
   .sectionSubtitle {
-    font-size: 1.35rem;
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
     font-weight: 800;
-    color: #111827;
-    margin-bottom: 1.25rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid #e5e7eb;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #111111;
+    padding-bottom: 0.4rem;
+    margin: 0 0 1rem 0;
   }
   
   .bottomGrid {
-    display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    gap: 1.25rem;
-  }
-  
-  @media (min-width: 640px) {
-    .bottomGrid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  
-  @media (min-width: 1024px) {
-    .bottomGrid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-  
-  /* ==========================================================================
-     LOADING & EMPTY STATES
-     ========================================================================== */
-  .loaderContainer {
     display: flex;
     flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 78%;
+    min-width: 0;
+  }
+  
+  .card.explainer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 19%);
+    gap: 0.85rem;
     align-items: center;
-    justify-content: center;
-    padding: 4rem 1rem;
-    color: #6b7280;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e2e4e7;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    min-width: 0;
   }
   
-  .spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid #e5e7eb;
-    border-top-color: #dc2626;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin-bottom: 1rem;
+  .card.explainer:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
   }
   
-  @keyframes spin {
-    to { transform: rotate(360deg); }
+  .card.explainer .mediaContainer {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background-color: #111111;
+    overflow: hidden;
+    min-width: 0;
   }
   
-  .noData {
-    text-align: center;
-    padding: 3rem;
-    color: #6b7280;
-    font-size: 1rem;
+  /* Signature Al Jazeera gold accent bar on hover */
+  .card.explainer .mediaContainer::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #d4af37;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+    pointer-events: none;
+  }
+  
+  .card.explainer:hover .mediaContainer::after {
+    transform: scaleX(1);
+  }
+  
+  .card.explainer .mediaLink,
+  .card.explainer .thumbnail,
+  .card.explainer .videoPlayer {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  
+  .card.explainer .thumbnail {
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+  
+  .card.explainer:hover .thumbnail {
+    transform: scale(1.03);
+  }
+  
+  .card.explainer .playIconWrapper {
+    width: 34px;
+    height: 34px;
+  }
+  
+  .card.explainer .playIconWrapper svg {
+    width: 26px;
+    height: 26px;
+  }
+  
+  .card.explainer .seriesTag {
+    top: 0.35rem;
+    left: 0.35rem;
+    font-size: 0.6rem;
+    padding: 0.15rem 0.4rem;
+  }
+  
+  .card.explainer .content {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-width: 0;
+  }
+  
+  .card.explainer .metaTop {
+    gap: 0.3rem 0.6rem;
+    font-size: 0.68rem;
+    margin-bottom: 0.25rem;
+  }
+  
+  .card.explainer .sermonTitle {
+    font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #111111;
+    margin: 0.15rem 0 0.3rem 0;
+    max-width: 44ch;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .card.explainer .sermonTitle a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  
+  .card.explainer:hover .sermonTitle a {
+    color: #004834;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+  
+  .card.explainer .preacherMeta {
+    font-size: 0.7rem;
+    margin-bottom: 0.2rem;
+  }
+  
+  .card.explainer .description {
+    font-size: 0.825rem;
+    color: #4a4a4a;
+    line-height: 1.4;
+    margin: 0.2rem 0 0.45rem 0;
+    max-width: 65ch;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .explainerFooter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 0.1rem;
+    margin-top: auto;
+  }
+  
+  .readMoreLink {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #111111;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  
+  .readMoreLink:hover {
+    color: #004834;
+  }
+  
+  /* Responsive Breakpoints */
+  @media (max-width: 1024px) {
+    .mainLayout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  
+    .card.heroCard .sermonTitle {
+      max-width: 34ch;
+    }
+  
+    .bottomGrid {
+      max-width: 100%;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .card.compactHorizontal {
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+  
+    .bottomGrid {
+      max-width: 100%;
+      gap: 0.65rem;
+    }
+  
+    .card.explainer {
+      grid-template-columns: minmax(0, 1fr) 112px;
+      gap: 0.75rem;
+      padding-bottom: 0.65rem;
+    }
+  
+    .card.explainer .mediaContainer {
+      grid-column: 2 / 3;
+      grid-row: 1;
+    }
+  
+    .card.explainer .content {
+      grid-column: 1 / 2;
+      grid-row: 1;
+    }
+  
+    .card.heroCard .sermonTitle,
+    .card.explainer .sermonTitle,
+    .card.explainer .description {
+      max-width: 100%;
+    }
   }

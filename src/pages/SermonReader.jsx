@@ -12,8 +12,17 @@ import {
 import { jsPDF } from 'jspdf';
 import styles from '../styles/SermonReader.module.css';
 import Seo from '../components/Seo';
-import FeaturedSermons from '../components/FeaturedSermons';
+import FeaturedSermons from '../components/sections/FeaturedSermons';
 import { getOptimizedImageUrl } from '../image-optimization';
+
+// Helper function to convert a title to a URL-friendly slug
+const toSlug = (title) => {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, ''); // remove non-alphanumeric characters
+};
 
 const getYoutubeId = (url) => {
   if (!url) return null;
@@ -33,7 +42,7 @@ const getYoutubeId = (url) => {
 };
 
 const SermonReader = () => {
-  const { sermonId } = useParams();
+  const { titleSlug } = useParams();
   const [sermon, setSermon] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -62,11 +71,14 @@ const SermonReader = () => {
       try {
         const { data, error } = await supabase
           .from('sermons')
-          .select('*')
-          .eq('id', sermonId)
-          .single();
+          .select('*');
         if (error) throw error;
-        setSermon(data);
+        const sermon = data.find(s => toSlug(s.title) === titleSlug);
+        if (sermon) {
+          setSermon(sermon);
+        } else {
+          setError("Sermon not found");
+        }
       } catch (err) {
         setError(err.message);
       } finally {
@@ -74,7 +86,7 @@ const SermonReader = () => {
       }
     };
     fetchSermon();
-  }, [sermonId]);
+  }, [titleSlug]);
 
   const estimateReadingTime = (text) => {
     if (!text) return 0;
@@ -189,7 +201,7 @@ const SermonReader = () => {
       <Seo 
         title={sermon.title} 
         description={sermon.content ? sermon.content.substring(0, 160) : ''} 
-        url={`/sermons/${sermon.id}`}
+        url={`/sermons/${toSlug(sermon.title)}`}
         type="article"
         imageData={sermon.image_url}
         author={sermon.preacher}
@@ -337,7 +349,7 @@ const SermonReader = () => {
         </footer>
       </article>
 
-      <FeaturedSermons currentSermonId={sermonId} />
+      <FeaturedSermons currentSermonId={sermon.id} />
     </div>
   );
 };

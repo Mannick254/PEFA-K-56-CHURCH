@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import styles from './Header.module.css';
 import {
   Plus,
@@ -8,7 +8,11 @@ import {
   Tv,
   LayoutTemplate,
   Radio,
-  Sliders,
+  ChevronDown,
+  MessageSquare,
+  AlertTriangle,
+  Presentation,
+  BookOpen,
   Layers
 } from 'lucide-react';
 
@@ -16,14 +20,35 @@ export function Header({
   visibleColumns = { list: true, editor: true, presenter: true },
   setVisibleColumns,
   addSong,
-  openDisplayWindow
+  openDisplayWindow,
+  openCommunicationEditor,
+  toggleBibleEditor
 }) {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
   const toggleColumn = (key) => {
     setVisibleColumns((prev) => ({
       ...prev,
       [key]: !prev[key]
     }));
   };
+
+  const toggleDropdown = () => {
+    setIsDropdownOpen(prev => !prev);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
     <header className={styles.studioHeader}>
@@ -68,6 +93,38 @@ export function Header({
             <LayoutTemplate size={15} />
             <span>OBS Overlay</span>
           </button>
+        </div>
+
+        <div className={styles.divider} />
+
+        {/* Communication Controls */}
+        <div className={styles.communicationControls} role="group" aria-label="Communication Tools" ref={dropdownRef}>
+          <div className={styles.dropdown}>
+            <button onClick={toggleDropdown} className={styles.dropdownToggle}>
+              <span>Tools</span>
+              <ChevronDown size={16} />
+            </button>
+            {isDropdownOpen && (
+              <div className={styles.dropdownMenu}>
+                <button onClick={() => { toggleBibleEditor(); toggleDropdown(); }} className={styles.commBtn} title="Search Bible">
+                  <BookOpen size={16} />
+                  <span>Bible</span>
+                </button>
+                <button onClick={() => { openCommunicationEditor('announcement'); toggleDropdown(); }} className={styles.commBtn} title="Show Quick Announcement">
+                  <MessageSquare size={16} />
+                  <span>Announcement</span>
+                </button>
+                <button onClick={() => { openCommunicationEditor('alert'); toggleDropdown(); }} className={styles.commBtn} title="Show Alert">
+                  <AlertTriangle size={16} />
+                  <span>Alert</span>
+                </button>
+                <button onClick={() => { openCommunicationEditor('presentation'); toggleDropdown(); }} className={styles.commBtn} title="Show Presentation">
+                  <Presentation size={16} />
+                  <span>Presentation</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className={styles.divider} />

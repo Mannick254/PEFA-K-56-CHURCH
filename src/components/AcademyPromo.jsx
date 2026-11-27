@@ -2,187 +2,120 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
-  GraduationCap, Heart, MessageCircle, Sparkles, ArrowRight, 
-  Eye, CheckCircle2, Newspaper, Scan 
+  GraduationCap, 
+  Heart, 
+  MessageCircle, 
+  ChevronRight, 
+  BookOpen 
 } from 'lucide-react';
-import styles from '../styles/APS.module.css';
+import styles from '../styles/AcademyPromo.modern.module.css';
 
-// News & Feature spotlight data configuration
-const FEATURE_MAP = {
+const CARD_DATA = {
   academy: {
+    title: 'PEFA Fiftysix Academy',
+    description: 'An integral part of our church community, providing quality, Christ-centered education from playgroup to grade six. Committed to academic excellence and spiritual growth.',
+    link: '/academy',
+    linkText: 'Explore the Academy',
+    icon: GraduationCap,
     tag: 'Christ-Centered Education',
-    matchScore: 99.1,
-    visualFeatures: ['Child Development', 'Academic Excellence'],
-    type: 'academyPattern'
   },
   give: {
+    title: 'Support Our Mission',
+    description: 'Your generosity fuels our work. Partner with us in making a difference in children and families across our community.',
+    link: '/give',
+    linkText: 'Give Online',
+    icon: Heart,
     tag: 'Empowering Impact',
-    matchScore: 98.4,
-    visualFeatures: ['Vibrant Warmth', 'Community Uplift'],
-    type: 'givePattern'
   },
   connect: {
+    title: 'Get in Touch',
+    description: 'We are here for you. Connect with our ministry teams for prayer, mentorship, questions, or a warm chat.',
+    link: '/contact',
+    linkText: 'Contact Us',
+    icon: MessageCircle,
     tag: 'Active Fellowship',
-    matchScore: 96.8,
-    visualFeatures: ['Prayer & Care', 'Open Atmosphere'],
-    type: 'connectPattern'
-  }
+  },
 };
 
-const PromoCard = ({ 
-  delay = 0, 
-  cardType, 
-  icon: IconComponent, 
-  title, 
-  description, 
-  link, 
-  linkText, 
-  showHighlights, 
-  isHero = false 
-}) => {
-  const featureMap = FEATURE_MAP[cardType];
-
+const PromoArticle = ({ card, index }) => {
+  const Icon = card.icon;
   return (
-    <motion.div 
+    <motion.div
+      className={styles.promoArticleRow}
       initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, type: "spring", stiffness: 260, damping: 20 }}
-      whileHover={{ y: -4 }}
-      className={`${styles.card} ${isHero ? styles.academyHeroCard : styles.ctaCard}`}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.08, duration: 0.3 }}
     >
-      <div className={`${styles.cssVisualBg} ${styles[featureMap.type]} ${showHighlights ? styles.heatmapActive : ''}`}>
-        <div className={styles.neuralGrid} />
-        {showHighlights && <div className={styles.scanLine} />}
-        <div className={isHero ? styles.bgOverlayHero : styles.bgOverlay} />
+      <div className={`${styles.promoIconBadge} ${styles[card.type]}`}>
+        <Icon size={24} />
       </div>
-
-      <div className={styles.badgeRow}>
-        {isHero ? (
-          <div className={styles.badge}>
-            <GraduationCap size={14} />
-            <span>Nurturing Future Leaders</span>
-          </div>
-        ) : null}
-        <div className={styles.aiBadge}>
-          <Sparkles size={12} className={styles.sparkleIcon} />
-          <span>{featureMap.matchScore}% Relevance</span>
+      <div className={styles.promoArticleBody}>
+        <div className={styles.promoMetaRow}>
+          <span className={styles.promoTopicTag}>{card.tag}</span>
         </div>
-        {!isHero && <span className={styles.categoryPill}>{featureMap.tag}</span>}
-      </div>
-
-      <div className={isHero ? styles.heroContent : styles.cardBody}>
-        {isHero ? (
-          <>
-            <h2 className={styles.heroTitle}>{title}</h2>
-            <p className={styles.heroDescription}>{description}</p>
-          </>
-        ) : (
-          <div className={styles.headerGroup}>
-            <div className={`${styles.iconWrapper} ${styles[`${cardType}Icon`]}`}>
-              <IconComponent size={20} />
-            </div>
-            <div>
-              <h3 className={styles.cardTitle}>{title}</h3>
-              <p className={styles.cardDescription}>{description}</p>
-            </div>
-          </div>
-        )}
-
-        <div className={styles.bottomRow}>
-          <div className={styles.featurePills}>
-            {featureMap.visualFeatures.map((feature, i) => (
-              <span key={i} className={styles.featurePill}>
-                <CheckCircle2 size={12} /> {feature}
-              </span>
-            ))}
-          </div>
-
-          <Link 
-            to={link} 
-            className={isHero ? styles.heroCtaButton : `${styles.ctaButton} ${styles[`${cardType}Button`]}`}
-          >
-            <span>{linkText}</span>
-            <ArrowRight size={14} className={styles.arrowIcon} />
-          </Link>
-        </div>
+        <h3 className={styles.promoArticleTitle}>{card.title}</h3>
+        <p className={styles.promoArticleExcerpt}>{card.description}</p>
+        <Link to={card.link} className={styles.promoReadMoreLink}>
+          <span>{card.linkText}</span>
+          <ChevronRight size={14} />
+        </Link>
       </div>
     </motion.div>
   );
 };
 
 const AcademyPromo = () => {
-  const [showHighlights, setShowHighlights] = useState(false);
   const location = useLocation();
   const { pathname } = location;
 
-  const shouldShowAcademy = !pathname.startsWith('/academy');
-  const shouldShowGive = pathname !== '/give';
-  const shouldShowConnect = pathname !== '/contact';
+  const cards = Object.keys(CARD_DATA)
+    .map(key => ({ ...CARD_DATA[key], type: key }))
+    .filter(card => {
+      if (card.type === 'academy' && pathname.startsWith('/academy')) return false;
+      if (card.type === 'give' && pathname === '/give') return false;
+      if (card.type === 'connect' && pathname === '/contact') return false;
+      return true;
+    });
 
   return (
-    <section className={styles.wrapper}>
+    <section className={styles.promoSection}>
       <div className={styles.container}>
-        
-        {/* Meta Bar */}
-        <div className={styles.aiMetaBar}>
-          <div className={styles.aiTag}>
-            <Newspaper size={14} className={styles.pulseIcon} />
-            <span>PEFA & Feature Academy</span>
-            <span className={styles.statusDot} />
-          </div>
-
-          <button 
-            className={`${styles.heatmapToggle} ${showHighlights ? styles.active : ''}`}
-            onClick={() => setShowHighlights(!showHighlights)}
-            aria-label="Toggle Feature Visual Highlights"
+        <div className={styles.promoLayoutGrid}>
+          <motion.div
+            className={styles.promoHeaderSide}
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
           >
-            {showHighlights ? <Scan size={14} /> : <Eye size={14} />}
-            <span>{showHighlights ? 'Hide Highlights' : 'Explore Highlights'}</span>
-          </button>
-        </div>
+            <div className={styles.promoCategoryBadge}>
+              <GraduationCap size={14} className={styles.promoBadgeIcon} />
+              <span>SPECIAL FEATURE | EDUCATION SPOTLIGHT</span>
+            </div>
+            <h2 className={styles.promoMainTitle}>
+              Discover Our <span className={styles.promoHighlight}>Community Pillars</span>
+            </h2>
+            <p className={styles.promoSubtext}>
+              Beyond our Sunday service, our vibrant community is built on key pillars that empower, educate, and connect us. Explore the core missions that define our church family.
+            </p>
+            <Link to="/academy" className={styles.promoExploreBtn}>
+              <span>Explore PEFA Academy</span>
+              <ChevronRight size={16} />
+            </Link>
+          </motion.div>
 
-        {/* Hero Spotlight Card */}
-        {shouldShowAcademy && (
-          <PromoCard 
-            isHero
-            delay={0}
-            cardType="academy"
-            icon={GraduationCap}
-            title="PEFA Fiftysix Academy"
-            description="An integral part of our church community, providing quality, Christ-centered education from playgroup to grade six. Committed to academic excellence and spiritual growth."
-            link="/academy"
-            linkText="Visit Academy"
-            showHighlights={showHighlights}
-          />
-        )}
-
-        {/* Sub Feature Cards Grid */}
-        <div className={styles.grid}>
-          {shouldShowGive && (
-            <PromoCard 
-              delay={0.1}
-              cardType="give"
-              icon={Heart}
-              title="Support Our Mission"
-              description="Your generosity fuels our work. Partner with us in making a difference."
-              link="/give"
-              linkText="Give Online"
-              showHighlights={showHighlights}
-            />
-          )}
-
-          {shouldShowConnect && (
-            <PromoCard 
-              delay={0.2}
-              cardType="connect"
-              icon={MessageCircle}
-              title="Get in Touch"
-              description="We're here for you. Connect with us for prayer, questions, or a chat."
-              link="/contact"
-              linkText="Contact Us"
-              showHighlights={showHighlights}
-            />
-          )}
+          <div className={styles.promoListSide}>
+            {cards.map((card, index) => (
+              <PromoArticle key={card.type} card={card} index={index} />
+            ))}
+            <div className={styles.promoMobileActionWrapper}>
+              <Link to="/academy" className={styles.promoMobileBtn}>
+                <BookOpen size={16} />
+                <span>Discover Our Missions</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -4,6 +4,15 @@ import { supabase } from '../supabaseClient';
 import styles from '../styles/SermonHoverCard.module.css';
 import { PlayCircle, Loader, AlertTriangle } from 'lucide-react';
 
+// Helper function to convert a title to a URL-friendly slug
+const toSlug = (title) => {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, ''); // remove non-alphanumeric characters
+};
+
 const SermonHoverCard = () => {
     const [latestSermon, setLatestSermon] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -65,7 +74,7 @@ const SermonHoverCard = () => {
     }
 
     if (!latestSermon) {
-        return null; // Or a fallback component if you prefer
+        return null; 
     }
 
     const videoId = getYoutubeId(latestSermon.video_url);
@@ -85,7 +94,7 @@ const SermonHoverCard = () => {
             )}
             <div className={styles.sideContent}>
                 <span className={styles.sidePreacher}>{latestSermon.preacher}</span>
-                <Link to={`/sermons/${latestSermon.id}`} className={styles.sideHeadlineLink}>
+                <Link to={`/sermons/${toSlug(latestSermon.title)}`} className={styles.sideHeadlineLink}>
                     <h4 className={styles.sideHeadline}>{latestSermon.title}</h4>
                 </Link>
                 <span className={styles.sideDate}>

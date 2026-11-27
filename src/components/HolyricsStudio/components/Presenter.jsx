@@ -1,6 +1,6 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import styles from './Presenter.module.css';
-import Pefak56MediaLogo from './Pefak56MediaLogo'; // Import the logo component
+import Pefak56MediaLogo from './Pefak56MediaLogo'; 
 import {
   Tv,
   ArrowLeft,
@@ -49,8 +49,10 @@ const PreviewMockups = ({
     fontSize: `${styleSettings.liveFontSize}px`,
     color: styleSettings.liveFontColor,
     transition: styleSettings.transition,
-    slideDirection: styleSettings.slideDirection,
   };
+  
+  const animationClass = styleSettings.slideDirection ? styles[styleSettings.slideDirection] : '';
+
 
   return (
     <div className={styles.previewConsole}>
@@ -59,7 +61,7 @@ const PreviewMockups = ({
           {isBlackout ? (
             <Pefak56MediaLogo />
           ) : (
-            <pre style={fontStyle} className={styles.previewText}>
+            <pre style={fontStyle} className={`${styles.previewText} ${animationClass}`}>
               {liveContent}
             </pre>
           )}
@@ -117,9 +119,45 @@ export function Presenter({
     );
   }
 
+  if (liveObject.type === 'bible') {
+    const liveContent = `${liveObject.ref}\n\n${liveObject.text}`;
+
+    return (
+      <div className={styles.rightColumn}>
+        <header className={styles.presenterHeader}>
+          <div className={styles.titleWrapper}>
+            <h2>{liveObject.ref}</h2>
+            <span className={styles.liveTag}>
+              <Radio size={12} className={styles.pulseIcon} /> LIVE
+            </span>
+          </div>
+          <div className={styles.controlGroup}>
+            <button
+              onClick={toggleBlackout}
+              className={`${styles.ctrlBtn} ${styles.blackoutBtn} ${isBlackout ? styles.activeBlackout : ''}`}
+              title="Toggle Blackout"
+            >
+              {isBlackout ? <VideoOff size={18} /> : <Video size={18} />}
+              <span>Blackout</span>
+            </button>
+          </div>
+        </header>
+
+        <div className={styles.sectionGrid} />
+
+        <PreviewMockups
+          liveContent={liveContent}
+          nextContent=""
+          isBlackout={isBlackout}
+          styleSettings={styleSettings}
+        />
+      </div>
+    );
+  }
+
   const activeSectionIndex = sections.findIndex((s) => s.id === activeSection);
   const liveContent = sections[activeSectionIndex]?.content || '';
-  const nextContent = sections[activeSectionIndex + 1]?.content || '';
+  const nextContent = sections[activeEctionIndex + 1]?.content || '';
 
   return (
     <div className={styles.rightColumn}>

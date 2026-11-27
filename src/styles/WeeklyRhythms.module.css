@@ -1,31 +1,39 @@
 
-.containerSection {
-    padding: 2rem 1rem;
+/* ==========================================================================
+   REFINED FULL-WIDTH CONTAINER & SCHEDULE STRIP
+   ========================================================================== */
+
+   .containerSection {
+    width: 100%;
+    max-width: 100%;
+    padding: 2.5rem clamp(2rem, 8vw, 8rem);
+    box-sizing: border-box;
     background: #f0f4f8;
     font-family: 'Inter', sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
-}
-
-.barContainer {
+  }
+  
+  .barContainer {
     width: 100%;
-    max-width: 800px;
+    max-width: 1100px;
     background-color: #ffffff;
     border-radius: 16px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
     overflow: hidden;
     transition: all 0.3s ease;
-}
-
-.dayStrip {
+  }
+  
+  .dayStrip {
     display: flex;
     justify-content: space-around;
     background-color: #e2e8f0;
     padding: 8px;
-}
-
-.dayPill {
+    gap: 4px;
+  }
+  
+  .dayPill {
     flex: 1;
     text-align: center;
     padding: 10px 12px;
@@ -39,18 +47,18 @@
     position: relative;
     transition: color 0.3s;
     outline: none;
-}
-
-.dayPill:hover,
-.dayPill:focus {
+  }
+  
+  .dayPill:hover,
+  .dayPill:focus {
     color: #2c3e50;
-}
-
-.dayPillActive {
+  }
+  
+  .dayPillActive {
     color: #ffffff !important;
-}
-
-.pillActiveBg {
+  }
+  
+  .pillActiveBg {
     position: absolute;
     top: 0;
     left: 0;
@@ -59,14 +67,14 @@
     background: var(--accent, #6366f1);
     border-radius: 12px;
     z-index: 0;
-}
-
-.dayText {
+  }
+  
+  .dayText {
     position: relative;
     z-index: 1;
-}
-
-.todayIndicator {
+  }
+  
+  .todayIndicator {
     position: absolute;
     bottom: 4px;
     left: 50%;
@@ -76,27 +84,27 @@
     background-color: var(--accent, #6366f1);
     border-radius: 50%;
     z-index: 1;
-}
-
-.borderlessCard {
-    padding: 1.5rem 1.8rem;
+  }
+  
+  .borderlessCard {
+    padding: 1.75rem 2rem;
     border-top: 4px solid var(--accent, #6366f1);
     transition: border-color 0.4s ease;
-}
-
-.cardInner {
+  }
+  
+  .cardInner {
     display: flex;
     justify-content: space-between;
     align-items: center;
-}
-
-.leftInfo {
+  }
+  
+  .leftInfo {
     display: flex;
     align-items: center;
-    gap: 12px;
-}
-
-.dayTag {
+    gap: 16px;
+  }
+  
+  .dayTag {
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--accent, #6366f1);
@@ -104,27 +112,28 @@
     padding: 4px 10px;
     border-radius: 20px;
     text-transform: uppercase;
-}
-
-.programTitle {
-    margin: 0;
+  }
+  
+  .programTitle {
+    margin: 0 0 4px 0;
     font-size: 1.25rem;
     font-weight: 700;
     color: #1a202c;
-}
-
-.detailText {
+  }
+  
+  .detailText {
     color: #718096;
     font-size: 0.95rem;
-}
-
-.rightActions {
+    margin: 0;
+  }
+  
+  .rightActions {
     display: flex;
     align-items: center;
     gap: 1rem;
-}
-
-.todayBadge {
+  }
+  
+  .todayBadge {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -134,18 +143,18 @@
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: 600;
-}
-
-.timeText {
+  }
+  
+  .timeText {
     display: flex;
     align-items: center;
     gap: 6px;
     color: #4a5568;
     font-weight: 500;
     font-size: 0.9rem;
-}
-
-.iconBellBtn {
+  }
+  
+  .iconBellBtn {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -158,28 +167,28 @@
     cursor: pointer;
     transition: all 0.3s ease;
     outline-offset: 4px;
-}
-
-.iconBellBtn:hover,
-.iconBellBtn:focus {
+  }
+  
+  .iconBellBtn:hover,
+  .iconBellBtn:focus {
     color: var(--accent, #6366f1);
     border-color: var(--accent, #6366f1);
     background-color: color-mix(in srgb, var(--accent, #6366f1) 10%, transparent);
-}
-
-.iconBellBtn:disabled {
+  }
+  
+  .iconBellBtn:disabled {
     cursor: not-allowed;
     opacity: 0.7;
-}
-
-.bellActive {
+  }
+  
+  .bellActive {
     background-color: #10b981;
     color: white;
     border-color: #10b981;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
     .cardInner {
         flex-direction: column;
         align-items: flex-start;
@@ -194,8 +203,11 @@
         width: 100%;
         justify-content: space-between;
     }
-}
-@media (max-width: 480px) {
+  }
+  @media (max-width: 480px) {
+    .containerSection {
+        padding: 1.5rem 0.75rem;
+    }
     .dayPill {
         font-size: 0.8rem;
         padding: 8px 6px;
@@ -206,4 +218,4 @@
     .detailText, .timeText {
         font-size: 0.85rem;
     }
-}
+  }

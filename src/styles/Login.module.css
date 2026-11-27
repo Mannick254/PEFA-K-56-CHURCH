@@ -4,7 +4,10 @@
   align-items: center;
   justify-content: center;
   background: #0f172a; /* Deep dark blue */
-  background-image: radial-gradient(circle at 20% 30%, #1e293b 0%, #0f172a 100%);
+  background-image: url("https://res.cloudinary.com/dtcb3ffnv/image/upload/v1791874618/8269_rouphd.jpg?raw=true"), radial-gradient(circle at 20% 30%, #1e293b 0%, #0f172a 100%);
+  background-size: 5rem, cover;
+  background-repeat: no-repeat, no-repeat;
+  background-position: 50% 30%, center;
   padding: 20px;
   font-family: 'Inter', system-ui, sans-serif;
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styles from '../styles/IctNavbar.module.css';
 import logo from '../assets/PEFA56.svg';

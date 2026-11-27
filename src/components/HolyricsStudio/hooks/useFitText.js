@@ -1,4 +1,3 @@
-
 import { useLayoutEffect, useState } from 'react';
 
 const useFitText = (text, { width, height, fontFamily, maxFontSize }) => {
@@ -14,21 +13,29 @@ const useFitText = (text, { width, height, fontFamily, maxFontSize }) => {
     measureElement.style.position = 'absolute';
     measureElement.style.visibility = 'hidden';
     measureElement.style.height = 'auto';
-    measureElement.style.width = `${width}px`; // Constrain width
+    measureElement.style.width = `${width}px`;
     measureElement.style.fontFamily = fontFamily;
-    measureElement.innerHTML = text.replace(/\n/g, '<br>');
+    measureElement.style.whiteSpace = 'pre-line';
+    measureElement.innerText = text;
     document.body.appendChild(measureElement);
 
-    let currentFontSize = maxFontSize;
-    measureElement.style.fontSize = `${currentFontSize}px`;
+    let low = 10;
+    let high = maxFontSize;
+    let optimalFontSize = low;
 
-    // Decrease font size until the text fits within the container's height
-    while (measureElement.offsetHeight > height && currentFontSize > 10) {
-      currentFontSize--;
-      measureElement.style.fontSize = `${currentFontSize}px`;
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      measureElement.style.fontSize = `${mid}px`;
+
+      if (measureElement.offsetHeight <= height) {
+        optimalFontSize = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
     }
 
-    setFontSize(currentFontSize);
+    setFontSize(optimalFontSize);
     document.body.removeChild(measureElement);
 
   }, [text, width, height, fontFamily, maxFontSize]);

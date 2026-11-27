@@ -165,16 +165,20 @@ const K56GalleryPage = ({ limit }) => {
 
   return (
     <section className={styles.galleryPage}>
-      <Seo title="K56 Gallery Page" description="Explore AI-enhanced media moments and milestones from PEFA Kawangware 56 events, community projects, and worship services." />
+      <Seo 
+        title="K56 Gallery Page" 
+        description="Explore AI-enhanced media moments and milestones from PEFA Kawangware 56 events, community projects, and worship services."
+        keywords="PEFA gallery, church media, christian photography, Nairobi church events, Kenya worship"
+      />
       <div className={styles.container}>
         {!limit && (
           <header className={styles.header}>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <div className={styles.headerBadge}>
-                <Cpu size={14} className={styles.aiIcon} /> Powered by CNN Computer Vision
+                <Cpu size={14} className={styles.aiIcon} /> AI-Enhanced Gallery
               </div>
-              <p className={styles.summary}>Moments & Milestones</p>
-              <h1 className={styles.title}>K56 Media Gallery</h1>
+              <p className={styles.summary}>Our Church in Pixels</p>
+              <h1 className={styles.title}>K56 Digital Moments</h1>
             </motion.div>
 
             {/* AI Natural Language Search */}
@@ -182,7 +186,7 @@ const K56GalleryPage = ({ limit }) => {
               <Search size={18} className={styles.searchIcon} />
               <input 
                 type="text" 
-                placeholder="Search by caption, tags, or visual attributes..."
+                placeholder="Search for a moment..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={styles.searchInput}
@@ -235,7 +239,7 @@ const K56GalleryPage = ({ limit }) => {
                   >
                     
                       {item.media_type === 'video' ? (
-                        <video src={item.image_url} muted loop autoPlay playsInline />
+                        <video src={item.video_url || item.image_url} muted loop autoPlay playsInline />
                       ) : (
                         <img src={item.image_url} alt={item.caption} loading="lazy" />
                       )}
@@ -257,12 +261,6 @@ const K56GalleryPage = ({ limit }) => {
                             {item.media_type === 'video' ? <Film size={18} /> : <ImageIcon size={18} />}
                           </div>
                       </div>
-                    
-                    {item.description && (
-                      <div className={styles.descriptionBar}>
-                        <p className={styles.descriptionText}>{item.description}</p>
-                      </div>
-                    )}
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -272,7 +270,7 @@ const K56GalleryPage = ({ limit }) => {
 
         {limit && items.length > limit && (
           <div className={styles.viewAllContainer}>
-            <Link to="/k56-gallery" className={styles.viewAllButton}>Explore Full Gallery</Link>
+            <Link to="/k56-gallery" className={styles.viewAllButton}>Explore More Moments</Link>
           </div>
         )}
       </div>
@@ -301,7 +299,7 @@ const K56GalleryPage = ({ limit }) => {
                     transition={{ duration: 0.25 }}
                   >
                     {filteredItems[selectedIndex].media_type === 'video' ? (
-                      <video src={filteredItems[selectedIndex].image_url} controls autoPlay />
+                      <video src={filteredItems[selectedIndex].video_url || filteredItems[selectedIndex].image_url} controls autoPlay />
                     ) : (
                       <img 
                         src={filteredItems[selectedIndex].image_url} 
@@ -337,7 +335,7 @@ const K56GalleryPage = ({ limit }) => {
 
                 {/* CNN Analysis Metadata */}
                 <div className={styles.cnnAnalysisBox}>
-                  <h4><Cpu size={14} /> Visual Classification</h4>
+                  <h4><Cpu size={14} /> AI Vision Analysis</h4>
                   <p>Quality Rating: <strong>{filteredItems[selectedIndex].ai_quality_score}%</strong></p>
                   <div className={styles.tagPills}>
                     {filteredItems[selectedIndex].ai_tags?.map((tag, idx) => (
@@ -349,7 +347,7 @@ const K56GalleryPage = ({ limit }) => {
                 {/* CNN Feature Matcher (Similar Media) */}
                 {visuallySimilarItems.length > 0 && (
                   <div className={styles.similarSection}>
-                    <h4><Layers size={14} /> Visually Similar</h4>
+                    <h4><Layers size={14} /> Related Moments</h4>
                     <div className={styles.similarGrid}>
                       {visuallySimilarItems.map((simItem) => (
                         <div 
@@ -371,16 +369,16 @@ const K56GalleryPage = ({ limit }) => {
                 )}
 
                 <p className={styles.lightboxDesc}>
-                  {filteredItems[selectedIndex].description || `A moment captured during our ${filteredItems[selectedIndex].category} activities at PEFA Kawangware 56.`}
+                  A snapshot from our {filteredItems[selectedIndex].category} activities at PEFA Kawangware 56.
                 </p>
 
                 <div className={styles.lightboxActions}>
                   <button className={styles.actionBtn} onClick={() => handleDownload(filteredItems[selectedIndex].image_url, `K56-Gallery-${filteredItems[selectedIndex].id}`)}>
-                    <Download size={18} /> Download
+                    <Download size={18} /> Save to Device
                   </button>
                   <button className={styles.actionBtn} onClick={() => handleShare(filteredItems[selectedIndex])}>
                     {copied ? <Check size={18} color="#10b981" /> : <Share2 size={18} />}
-                    {copied ? 'Copied' : 'Share'}
+                    {copied ? 'Copied' : 'Share Moment'}
                   </button>
                 </div>
               </div>

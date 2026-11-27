@@ -10,8 +10,17 @@ import remarkGfm from 'remark-gfm';
 import styles from '../styles/EventReader.module.css';
 import readerStyles from '../styles/SermonReader.module.css';
 
+// Helper function to convert a title to a URL-friendly slug
+const toSlug = (title) => {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, ''); // remove non-alphanumeric characters
+};
+
 const EventReader = () => {
-  const { id } = useParams();
+  const { titleSlug } = useParams();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -23,12 +32,17 @@ const EventReader = () => {
       try {
         const { data, error } = await supabase
           .from('events')
-          .select('*')
-          .eq('id', id)
-          .single();
+          .select('*');
 
         if (error) throw error;
-        setEvent(data);
+
+        const event = data.find(e => toSlug(e.title) === titleSlug);
+
+        if (event) {
+            setEvent(event);
+        } else {
+            setError('Event not found.');
+        }
       } catch (err) {
         setError('Failed to fetch event details.');
         console.error(err);
@@ -37,8 +51,10 @@ const EventReader = () => {
       }
     };
 
-    fetchEvent();
-  }, [id]);
+    if (titleSlug) {
+      fetchEvent();
+    }
+  }, [titleSlug]);
 
   if (loading) {
     return (
@@ -75,7 +91,7 @@ const EventReader = () => {
       <Seo 
         title={event.title} 
         description={event.description}
-        url={`/event/${event.id}`}
+        url={`/event/${toSlug(event.title)}`}
         type="event"
         imageData={event.image_url}
         location={event.location}
@@ -109,7 +125,7 @@ const EventReader = () => {
         </div>
       </div>
 
-      <main className={styles.container}>
+      <main className={readerStyles.sermonArticle}>
         <header className={styles.hero}>
           {event.image_url && (
             <div className={styles.imageWrapper}>

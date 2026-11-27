@@ -93,7 +93,7 @@
     color: var(--text-muted);
     max-width: 780px;
     line-height: 1.5;
-    margin: 0 0 1.5rem;
+    margin: 0;
   }
   
   /* Toolbar & Filters */
@@ -105,6 +105,7 @@
     gap: 1rem;
     padding-top: 1rem;
     border-top: 1px solid var(--border-color);
+    margin-top: 1.5rem;
   }
   
   .searchBox {
@@ -190,10 +191,11 @@
     border: 1px solid var(--border-color);
     border-radius: 6px;
     overflow: hidden;
-    transition: box-shadow 0.25s ease;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
   }
   
   .leadFeatureCard:hover {
+    transform: translateY(-4px);
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
   }
   
@@ -267,6 +269,11 @@
     color: #334155;
     line-height: 1.6;
     margin: 0 0 1.25rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .leadAction {
@@ -277,11 +284,19 @@
     font-weight: 800;
     color: var(--cnn-red);
   }
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
   
   /* Department Grid Layout */
   .departmentGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1.5rem;
   }
   
@@ -296,13 +311,12 @@
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
   
   .card:hover {
-    transform: translateY(-3px);
-    border-color: var(--cnn-black);
-    box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.08);
+    transform: translateY(-5px) scale(1.01);
+    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
   }
   
   .imageWrapper {
@@ -320,11 +334,11 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    transition: transform 0.35s ease;
   }
   
   .card:hover .cardImage {
-    transform: scale(1.04);
+    transform: scale(1.05);
   }
   
   .iconBadge {
@@ -372,6 +386,11 @@
     line-height: 1.5;
     margin: 0 0 1rem;
     flex-grow: 1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .cardAction {
@@ -382,12 +401,98 @@
     font-weight: 800;
     color: var(--cnn-black);
     margin-top: auto;
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, transform 0.2s ease;
   }
   
   .card:hover .cardAction {
     color: var(--cnn-red);
+    transform: translateX(2px);
   }
+
+  /* Card Layout 2 */
+.cardLayout2 {
+    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+}
+
+.cardLayout2 .cardTitle {
+    color: #334;
+}
+
+/* Card Layout 3 */
+.cardLayout3 {
+    background-color: #f0f0f0;
+    border-left: 5px solid var(--cnn-red);
+}
+
+.cardLayout3 .cardTitle {
+    color: var(--cnn-black);
+}
+
+/* Card Layout 4 */
+.cardLayout4 {
+    background-color: #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.cardLayout4 .cardTitle {
+    color: #333;
+}
+
+/* Card Layout 5 */
+.cardLayout5 {
+    background: #fff;
+    border-top: 3px solid #333;
+}
+
+.cardLayout5 .cardTitle {
+    color: #000;
+}
+
+/* Span and Row Layouts */
+.cardLayoutSpan {
+  grid-column: span 2;
+}
+
+.cardLayoutRow {
+  grid-column: 1 / -1;
+}
+
+.cardLayoutRow .card {
+  flex-direction: row;
+  align-items: center;
+}
+
+.cardLayoutRow .imageWrapper {
+  width: 280px; 
+  height: 170px;
+  padding-top: 0;
+  flex-shrink: 0;
+}
+
+.cardLayoutRow .cardContent {
+  padding: 1.5rem;
+}
+
+.cardLayoutRow .cardDescription {
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 768px) {
+  .cardLayoutRow .card {
+    flex-direction: column;
+  }
+  .cardLayoutRow .imageWrapper {
+    width: 100%;
+    height: auto;
+    padding-top: 56.25%;
+  }
+}
+
+@media (max-width: 580px) {
+  .cardLayoutSpan {
+    grid-column: span 1;
+  }
+}
   
   /* Skeleton Loading State */
   .skeletonCard {
@@ -468,9 +573,193 @@
     font-weight: 700;
     cursor: pointer;
   }
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid var(--cnn-black);
+  padding-bottom: 8px;
+  margin-bottom: 1rem;
+}
+
+.sidebarHeader h3 {
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.sidebarIcon {
+  color: var(--cnn-red);
+}
+
+.sideCardsContainer {
+  display: grid;
+  gap: 1rem;
+}
+
+.sideCard {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 12px;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  background-color: var(--card-bg);
+  border-radius: 4px;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.sideCard:hover {
+  background-color: var(--bg-light);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  transform: translateY(-2px);
+}
+
+.sideCardImageWrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--bg-light);
+}
+
+.sideCardImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sideCardContent {
+    display: flex;
+    flex-direction: column;
+}
+
+.sideCardTag {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.sideCardTitle {
+  font-family: Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+  color: var(--cnn-black);
+}
+
+.sideCardDescription {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.mobileActions {
+    display: none;
+}
+
+.mobileFilterBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    color: var(--editorial-navy);
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.mobileFilterBtn:active {
+    background-color: var(--cnn-red);
+    color: #ffffff;
+}
+
+.cnnMobileBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    background-color: var(--editorial-navy);
+    color: #ffffff;
+    padding: 0.85rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 1rem;
+}
   
   /* Responsive Breakpoints */
+  @media (max-width: 991px) {
+    .sidebar {
+      /* Styles for the sidebar on mobile */
+    }
+    .sideCardsContainer {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 80%; /* Each card takes 80% of the container width */
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 4px 16px 12px;
+        margin: 0 -16px;
+    }
+    .sideCardsContainer::-webkit-scrollbar {
+        display: none;
+    }
+    .sideCardsContainer {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+    .sideCard {
+        scroll-snap-align: start;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .contentGrid {
+        grid-template-columns: 1fr 320px; /* main content left, sidebar right */
+    }
+
+    .contentGrid main {
+        grid-column: 1 / 2;
+    }
+
+    .contentGrid aside {
+        grid-column: 2 / 3;
+        position: sticky;
+        top: 80px;
+    }
+  }
+
   @media (max-width: 768px) {
+    .header {
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+    }
+    .title {
+        font-size: 2rem;
+    }
+    .headerDescription {
+        font-size: 0.9rem;
+        -webkit-line-clamp: 3;
+    }
     .leadLink {
       grid-template-columns: 1fr;
     }
@@ -480,8 +769,25 @@
     .filterToolbar {
       flex-direction: column;
       align-items: stretch;
+      border-top: none;
+      margin-top: 0;
+      padding-top: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-in-out, margin-top 0.3s ease;
+    }
+    .toolbarExpanded {
+      max-height: 500px; /* arbitrary large value */
+      margin-top: 1rem;
     }
     .searchBox {
       max-width: 100%;
+    }
+    .mobileActions {
+        display: block;
+        margin-top: 1rem;
+    }
+    .leadFeatureCard {
+        display: none;
     }
   }

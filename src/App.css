@@ -16,13 +16,13 @@ body, html, #root {
 
 /* Main content container - FIXED OFFSET */
 .content-with-navbar {
-  padding-top: 72px; /* Matches exact fixed navbar height */
+  padding-top: 95px; /* Matches exact fixed navbar height */
 }
 
 /* Mobile viewport adjustment */
 @media (max-width: 900px) {
   .content-with-navbar {
-    padding-top: 70px; /* Matches height on mobile devices */
+    padding-top: 95px; /* Matches height on mobile devices */
   }
 }
 

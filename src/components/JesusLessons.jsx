@@ -19,6 +19,16 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import styles from '../styles/JesusSection.module.css';
 
+const slugify = (text) =>
+  text
+    .toString()
+    .toLowerCase()
+    .replace(/\s+/g, '-')       // Replace spaces with -
+    .replace(/[^\w\-]+/g, '')   // Remove all non-word chars
+    .replace(/\-\-+/g, '-')     // Replace multiple - with single -
+    .replace(/^-+/, '')          // Trim - from start of text
+    .replace(/-+$/, '');         // Trim - from end of text
+
 // Helper to estimate reading duration
 const getReadTime = (text = '') => {
   const wpm = 200;
@@ -149,7 +159,7 @@ const JesusLessons = () => {
                   </div>
                 </div>
 
-                <Link to={`/lessons/${featuredLesson.id}`} className={styles.primaryBtn}>
+                <Link to={`/lessons/${slugify(featuredLesson.lesson_title)}`} className={styles.primaryBtn}>
                   Read Full Teaching <MoveRight size={18} />
                 </Link>
               </div>
@@ -164,7 +174,7 @@ const JesusLessons = () => {
                 </div>
                 <div className={styles.sideList}>
                   {secondaryHighlights.map((lesson, idx) => (
-                    <Link to={`/lessons/${lesson.id}`} key={lesson.id} className={styles.sideItem}>
+                    <Link to={`/lessons/${slugify(lesson.lesson_title)}`} key={lesson.id} className={styles.sideItem}>
                       <span className={styles.sideIndex}>0{idx + 1}</span>
                       <div className={styles.sideBody}>
                         {lesson.scripture_reference && (
@@ -201,7 +211,7 @@ const JesusLessons = () => {
                     transition={{ delay: index * 0.08 }}
                     viewport={{ once: true }}
                   >
-                    <Link to={`/lessons/${lesson.id}`} className={styles.lessonRow}>
+                    <Link to={`/lessons/${slugify(lesson.lesson_title)}`} className={styles.lessonRow}>
                       <div className={styles.rowInfo}>
                         <div className={styles.rowMeta}>
                           <span className={styles.rowReference}>{lesson.scripture_reference}</span>

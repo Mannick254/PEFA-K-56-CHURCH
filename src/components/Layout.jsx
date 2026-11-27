@@ -4,7 +4,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 
 import styles from '../styles/Home.module.css';
 import Seo from './Seo';
-import Hero from './Hero';
+import Hero from './sections/Hero';
 import AcademyPromo from './AcademyPromo';
 
 const DEFAULT_SEO_DESC = 
@@ -13,7 +13,7 @@ const DEFAULT_SEO_DESC =
 
 const Layout = ({ 
   children, 
-  title = "PEFA Kawangware 56 Church", 
+  title = "PEFA KAWANGWARE 56 CHURCH", 
   description = DEFAULT_SEO_DESC,
   url = "/",
   showHero = true 

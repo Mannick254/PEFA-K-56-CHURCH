@@ -1,6 +1,6 @@
 /* PEFA Feature Section */
 .pefaSundaySection {
-  padding: 4rem 1.5rem;
+  padding: 4rem clamp(2rem, 8vw, 8rem);
   background-color: #f8fafc;
 }
 
@@ -153,12 +153,40 @@
 }
 
 .fabPrayer {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-radius: 50px;
+  background-color: #25D366;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  text-decoration: none;
+  transition: all 0.3s ease-in-out;
 }
 
 .fabPrayer:hover {
-    transform: translateY(-4px) scale(1.05);
-    box-shadow: 0 12px 24px -4px rgba(37, 183, 110, 0.4);
+  padding-right: 16px;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.fabText {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.3s ease-in-out;
+  margin-left: 0;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.fabPrayer:hover .fabText {
+  max-width: 150px; 
+  margin-left: 8px;
 }
 
 .fabPrayer:hover svg {

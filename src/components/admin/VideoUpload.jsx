@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Upload, CheckCircle, AlertCircle, Film } from 'lucide-react';
 import styles from '../../styles/upload.module.css';
+import { generateThumbnail } from '../../lib/generateThumbnail';
 
 const VideoUploader = ({ onUploadSuccess, onUploadStart, onUploadError }) => {
   const [isDragging, setIsDragging] = useState(false);
@@ -43,6 +44,8 @@ const VideoUploader = ({ onUploadSuccess, onUploadStart, onUploadError }) => {
     setErrorMessage('');
     if (onUploadStart) onUploadStart();
 
+    const thumbnailUrl = await generateThumbnail(URL.createObjectURL(file));
+
     const formData = new FormData();
     formData.append('file', file);
     formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
@@ -67,6 +70,7 @@ const VideoUploader = ({ onUploadSuccess, onUploadStart, onUploadError }) => {
           public_id: data.public_id,
           name: file.name,
           size: file.size,
+          thumbnail_url: thumbnailUrl,
         });
       }
     } catch (error) {

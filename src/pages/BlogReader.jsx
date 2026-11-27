@@ -10,11 +10,20 @@ import Seo from '../components/Seo';
 import { ArrowLeft, Calendar, User, Type } from 'lucide-react';
 import Breadcrumb from '../components/Breadcrumb';
 
+// Helper function to convert a title to a URL-friendly slug
+const toSlug = (title) => {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, ''); // remove non-alphanumeric characters
+};
+
 // Skeleton Loader Component
 const SkeletonLoader = () => (
     <div className={styles.readerPage}>
         <div className={`${styles.skeleton} ${styles.skeletonHeader}`}></div>
-        <div className={styles.container}>
+        <div className={readerStyles.sermonArticle}>
             <div className={styles.articleHeader}>
                 <div className={`${styles.skeleton} ${styles.skeletonTitle}`} style={{ height: '48px', width: '80%', margin: '0 auto 20px' }}></div>
                 <div className={`${styles.skeleton} ${styles.skeletonMeta}`} style={{ height: '24px', width: '50%', margin: '0 auto' }}></div>
@@ -32,29 +41,33 @@ const BlogReader = () => {
     const [post, setPost] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [fontSize, setFontSize] = useState(22); // Initial font size
-    const { id } = useParams();
+    const { titleSlug } = useParams();
 
     useEffect(() => {
         const fetchPost = async () => {
             setIsLoading(true);
             const { data, error } = await supabase
                 .from('posts')
-                .select('*')
-                .eq('id', id)
-                .single();
+                .select('*');
 
             if (error) {
                 console.error("Error fetching post:", error);
+                setIsLoading(false);
             } else {
-                setPost(data);
+                const post = data.find(p => toSlug(p.title) === titleSlug);
+                if (post) {
+                    setPost(post);
+                } else {
+                    console.error("Post not found");
+                }
+                setIsLoading(false);
             }
-            setIsLoading(false);
         };
 
-        if (id) {
+        if (titleSlug) {
             fetchPost();
         }
-    }, [id]);
+    }, [titleSlug]);
 
     if (isLoading) {
         return <SkeletonLoader />;
@@ -74,7 +87,7 @@ const BlogReader = () => {
 
     const breadcrumbs = [
         { label: 'Blog', path: 'blog' },
-        { label: post.title.length > 40 ? `${post.title.substring(0, 40)}...` : post.title, path: `blog/${id}` }
+        { label: post.title.length > 40 ? `${post.title.substring(0, 40)}...` : post.title, path: `blog/${titleSlug}` }
     ];
 
     return (
@@ -82,7 +95,7 @@ const BlogReader = () => {
             <Seo 
                 title={post.title} 
                 description={post.content.substring(0, 150)}
-                url={`/blog/${post.id}`}
+                url={`/blog/${toSlug(post.title)}`}
                 type="blogpost"
                 imageData={post.image_url}
                 author={post.author}
@@ -95,7 +108,7 @@ const BlogReader = () => {
                     style={{ backgroundImage: `url(${post.image_url})` }}
                 ></div>
 
-                <div className={styles.container}>
+                <div className={readerStyles.sermonArticle}>
                     <div className={readerStyles.toolbar} style={{ justifyContent: 'space-between', marginBottom: '1rem' }}>
                         <Breadcrumb crumbs={breadcrumbs} />
                         <div className={readerStyles.fontControls}>

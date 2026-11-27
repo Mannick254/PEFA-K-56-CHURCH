@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -9,7 +8,7 @@ import styles from '../styles/ChurchReader.module.css';
 import readerStyles from '../styles/SermonReader.module.css';
 import Seo from '../components/Seo';
 import MarkdownDisplay from '../components/MarkdownDisplay';
-import FeaturedSection from '../components/FeaturedSection';
+import FeaturedSection from '../components/sections/FeaturedSection';
 
 const getYoutubeId = (url) => {
     if (!url) return null;
@@ -29,42 +28,44 @@ const getYoutubeId = (url) => {
 };
 
 const ChurchImportanceReader = () => {
-  const { id } = useParams();
+  const { titleSlug } = useParams();
   const navigate = useNavigate();
   const [point, setPoint] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [copied, setCopied] = useState(false);
-  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [notFound, setNotFound] = useState(false);
   const [fontSize, setFontSize] = useState(22);
 
-  // Smooth editorial reading progress bar
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
     window.scrollTo(0, 0);
     const fetchPoint = async () => {
-      if (!id) return;
+      if (!titleSlug) return;
       try {
         setLoading(true);
+        setNotFound(false);
+        
         const { data, error: fetchError } = await supabase
           .from('church_importance')
-          .select('*, video_url')
-          .eq('id', id)
-          .single();
+          .select('*')
+          .eq('title_slug', titleSlug)
+          .single(); // Fetch a single record
 
-        if (fetchError) throw fetchError;
-
-        if (data) {
+        if (fetchError) {
+          if (fetchError.code === 'PGRST116') { // PostgREST error for no rows found
+            setNotFound(true);
+          } else {
+            throw fetchError;
+          }
+        } else if (data) {
           setPoint({
             ...data,
             imageUrl: getOptimizedImageUrl(data.image_url, { width: 1200, quality: 90 })
           });
+        } else {
+            setNotFound(true);
         }
       } catch (err) {
         console.error('Error fetching church point:', err);
@@ -75,7 +76,7 @@ const ChurchImportanceReader = () => {
     };
 
     fetchPoint();
-  }, [id]);
+  }, [titleSlug]);
 
   const readingTime = useMemo(() => {
     if (!point?.message) return 1;
@@ -83,45 +84,8 @@ const ChurchImportanceReader = () => {
     return Math.max(1, Math.ceil(words / 200));
   }, [point]);
 
-  const paragraphs = useMemo(() => {
-    if (!point?.message) return [];
-    return point.message.split('\n').filter((p) => p.trim().length > 0);
-  }, [point]);
-
-  const keyTakeaways = useMemo(() => {
-    if (paragraphs.length <= 1) return [];
-    return paragraphs.slice(0, 3).map((p) => {
-      const firstSentence = p.split('.')[0];
-      return firstSentence.length > 120 ? `${firstSentence.substring(0, 117)}...` : firstSentence;
-    });
-  }, [paragraphs]);
-
   const handleBack = () => navigate('/#church-importance');
-
-  const handleShare = useCallback(async () => {
-    const shareData = {
-      title: point?.title || 'Church Importance',
-      text: point?.message?.substring(0, 100),
-      url: window.location.href
-    };
-
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-      } catch (err) {
-        if (err.name !== 'AbortError') console.error('Error sharing:', err);
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      } catch (err) {
-        console.error('Failed to copy link:', err);
-      }
-    }
-  }, [point]);
-
+  
   if (loading) {
     return (
       <div className={styles.loaderContainer}>
@@ -131,12 +95,25 @@ const ChurchImportanceReader = () => {
     );
   }
 
-  if (error || !point) {
+  if (notFound) {
+    return (
+      <div className={styles.errorContainer}>
+        <Seo title="Content Not Found" />
+        <h2>Content Not Found</h2>
+        <p>The article you are looking for does not exist or has been moved.</p>
+        <button onClick={handleBack} className={styles.backButton}>
+          Return Home
+        </button>
+      </div>
+    );
+  }
+  
+  if (error) {
     return (
       <div className={styles.errorContainer}>
         <Seo title="Error" />
         <h2>Unable to load article</h2>
-        <p>{error || "We couldn't find the content you're looking for."}</p>
+        <p>{error}</p>
         <button onClick={handleBack} className={styles.backButton}>
           Return Home
         </button>
@@ -144,11 +121,13 @@ const ChurchImportanceReader = () => {
     );
   }
 
+  if (!point) return null;
+
   const videoId = getYoutubeId(point.video_url);
 
   return (
     <div className={styles.pageWrapper}>
-      <Seo title={point.title} description={point.message.substring(0, 160)} />
+      <Seo title={point.title} description={point.message.substring(0, 160)} url={`/church-importance-reader/${point.title_slug}`} />
 
       <motion.div className={styles.progressBar} style={{ scaleX }} />
 
@@ -178,28 +157,14 @@ const ChurchImportanceReader = () => {
                 <Type size={12} /><span className={readerStyles.controlSign}>-</span>
             </button>
           </div>
-
-          <div className={styles.navActions}>
-            <button
-              className={styles.iconButton}
-              onClick={() => setIsBookmarked(!isBookmarked)}
-              aria-label="Save for later"
-            >
-              <Bookmark size={18} fill={isBookmarked ? 'currentColor' : 'none'} />
-            </button>
-            <button className={styles.iconButton} onClick={handleShare} aria-label="Share article">
-              {copied ? <Check size={18} className={styles.successIcon} /> : <Share2 size={18} />}
-            </button>
-          </div>
         </div>
       </nav>
 
-      <main className={styles.mainContent}>
+      <main className={readerStyles.sermonArticle}>
         <motion.header
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className={styles.articleHeader}
-        >
+          className={styles.articleHeader}>
           <div className={styles.kicker}>
             <span className={styles.kickerCategory}>SPIRITUAL GROWTH</span>
             <span className={styles.kickerDivider}>|</span>
@@ -244,22 +209,6 @@ const ChurchImportanceReader = () => {
           </motion.figure>
         )}
 
-        {keyTakeaways.length > 0 && (
-          <motion.div
-            className={styles.takeawaysBox}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-          >
-            <h3 className={styles.takeawaysTitle}>Key Takeaways</h3>
-            <ul className={styles.takeawaysList}>
-              {keyTakeaways.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-
         <motion.article
           className={`${styles.articleBody} ${readerStyles.sermonBody}`}
           style={{ fontSize: `${fontSize}px` }}
@@ -271,25 +220,9 @@ const ChurchImportanceReader = () => {
         </motion.article>
 
         <footer className={styles.articleFooter}>
-          <div className={styles.footerShareBar}>
-            <p>Enjoyed this reading? Share it with your community.</p>
-            <button onClick={handleShare} className={styles.shareBtn}>
-              <Share2 size={16} />
-              <span>{copied ? 'Link Copied!' : 'Share Story'}</span>
-            </button>
-          </div>
-
-          <div className={styles.footerLine} />
-
-          <div className={styles.footerNavigation}>
-            <button onClick={handleBack} className={styles.finalBackBtn}>
-              <ArrowLeft size={16} />
-              <span>Explore More Topics</span>
-            </button>
-          </div>
         </footer>
         
-        <FeaturedSection currentPointId={id} />
+        <FeaturedSection currentPointId={point.id} />
       </main>
     </div>
   );

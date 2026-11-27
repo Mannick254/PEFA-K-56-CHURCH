@@ -75,7 +75,7 @@ export function useSongManagement() {
       console.error('Failed to parse songs from localStorage:', error);
       persistSongs(INITIAL_SONGS);
     }
-  }, [persistSongs]);
+  }, []);
 
   // Select song for editing
   const handleSelectSong = useCallback((song) => {
@@ -127,7 +127,8 @@ export function useSongManagement() {
       title: 'New Worship Song',
       key: 'C',
       content: `[V1]
-Enter verse lyrics here...\n\n[C]\nEnter chorus lyrics here...`
+Enter verse lyrics here...\n\n[C]
+Enter chorus lyrics here...`
     };
 
     const updatedSongs = [...songs, newSong];

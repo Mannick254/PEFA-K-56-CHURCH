@@ -1,36 +1,11 @@
-import React, { useState, useEffect } from 'react';
 import IctNavbar from '../../components/IctNavbar';
 import IctFooter from '../../components/IctFooter';
 import Seo from '../../components/Seo';
-import styles from '../../styles/IctAbout.module.css';
-import { Cpu } from 'lucide-react';
-
-const heroSlides = [
-  {
-    image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1400&auto=format&fit=crop',
-    tag: 'Digital Leadership'
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1400&auto=format&fit=crop',
-    tag: 'Collaborative Engineering'
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=1400&auto=format&fit=crop',
-    tag: 'High-Impact Systems'
-  }
-];
+import styles from '../../styles/IctHome.aljazeera.module.css';
+import { Server, Radio, Code, Cloud } from 'lucide-react';
+import ServiceAdvert from '../../components/ServiceAdvert';
 
 const IctHome = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prevIndex) => (prevIndex + 1) % heroSlides.length);
-    }, 5000);
-
-    return () => clearInterval(timer);
-  }, []);
-
   return (
     <div className={styles.pageWrapper}>
       <Seo
@@ -42,50 +17,65 @@ const IctHome = () => {
       <IctNavbar />
 
       <header className={styles.heroSection}>
-        <div className={styles.heroBackgroundContainer}>
-          {heroSlides.map((slide, index) => (
-            <div
-              key={index}
-              className={`${styles.heroSlide} ${index === currentSlide ? styles.activeSlide : ''}`}
-            >
-              <img src={slide.image} alt={slide.tag} className={styles.heroImg} />
-            </div>
-          ))}
-          <div className={styles.heroOverlay} />
-        </div>
-
+        <div className={styles.heroBackground}></div>
+        <div className={styles.heroOverlay}></div>
         <div className={styles.heroContent}>
-          <div className={styles.topBadge}>
-            <span className={styles.liveIndicator} />
-            <span>SPECIAL REPORT • ICT DIRECTORETTE</span>
-          </div>
-          
           <h1 className={styles.heroTitle}>
             Architects of <span className={styles.highlightText}>Digital Ministry</span>
           </h1>
-          
           <p className={styles.heroSubtitle}>
             A multidisciplinary team of software engineers, media producers, and cloud strategists pioneering broadcast-grade and enterprise solutions.
           </p>
-
-          <div className={styles.slideBar}>
-            <div className={styles.slideTagInfo}>
-              <Cpu size={14} />
-              <span>Current Focus: {heroSlides[currentSlide].tag}</span>
-            </div>
-            <div className={styles.dotIndicators}>
-              {heroSlides.map((_, idx) => (
-                <button
-                  key={idx}
-                  className={`${styles.dot} ${idx === currentSlide ? styles.activeDot : ''}`}
-                  onClick={() => setCurrentSlide(idx)}
-                  aria-label={`Switch to slide ${idx + 1}`}
-                />
-              ))}
-            </div>
-          </div>
         </div>
       </header>
+
+      <main className={styles.mainContent}>
+        <div className={styles.container}>
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <span className={styles.kicker}>WHAT WE DO</span>
+              <h2>Our Core Services</h2>
+              <p>We build and manage the digital infrastructure that powers PEFA Kawangware 56.</p>
+            </div>
+            <div className={styles.servicesGrid}>
+              <div className={styles.serviceCard}>
+                <Server size={48} className={styles.serviceIcon} />
+                <h3>Enterprise Systems</h3>
+                <p>Developing and managing internal software for church administration, member management, and financial tracking.</p>
+              </div>
+              <div className={styles.serviceCard}>
+                <Radio size={48} className={styles.serviceIcon} />
+                <h3>Live Production</h3>
+                <p>Broadcasting high-quality, multi-platform live streams of our services and events to a global audience.</p>
+              </div>
+              <div className={styles.serviceCard}>
+                <Cloud size={48} className={styles.serviceIcon} />
+                <h3>Cloud & Infrastructure</h3>
+                <p>Architecting and maintaining a scalable, secure, and resilient cloud infrastructure for all our digital assets.</p>
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.section}>
+            <ServiceAdvert />
+          </section>
+
+          <section className={`${styles.section} ${styles.stackSection}`}>
+            <div className={styles.sectionHeader}>
+              <span className={styles.kicker}>TECHNOLOGY STACK</span>
+              <h2>Our Core Technologies</h2>
+              <p>We leverage a modern, robust stack to build and deliver our services.</p>
+            </div>
+            <div className={styles.stackGrid}>
+                <div className={styles.stackItem}><Code size={48} className={styles.stackIcon} /><span>React</span></div>
+                <div className={styles.stackItem}><Code size={48} className={styles.stackIcon} /><span>Node.js</span></div>
+                <div className={styles.stackItem}><Code size={48} className={styles.stackIcon} /><span>Vite</span></div>
+                <div className={styles.stackItem}><Code size={48} className={styles.stackIcon} /><span>Supabase</span></div>
+                <div className={styles.stackItem}><Code size={48} className={styles.stackIcon} /><span>Cloudflare</span></div>
+            </div>
+            </section>
+        </div>
+      </main>
       
       <IctFooter />
     </div>

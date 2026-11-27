@@ -1,264 +1,287 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
-import { 
-  ArrowLeft, Clock, Share2, Calendar, 
-  Type, Copy, CheckCheck, BookOpen, 
-  Download, ChevronUp, ShieldCheck 
-} from 'lucide-react';
-import styles from '../styles/LessonReader.module.css';
+import styles from '../styles/JesusLessons.module.css';
 import Seo from '../components/Seo';
+import {
+  ArrowLeft,
+  BookOpen,
+  Clock,
+  Share2,
+  Check,
+  Volume2,
+  Sparkles,
+} from 'lucide-react';
+
+const getReadTime = (text = '') => {
+  const wpm = 180;
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / wpm));
+};
+
+const formatParagraphs = (rawText = '') => {
+  const cleaned = rawText.replace(/[#*_`~>]/g, '').trim();
+  if (!cleaned) return [];
+  return cleaned
+    .split(/\n\s*\n|\r\n\s*\r\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+};
 
 const LessonReader = () => {
-  const { lessonId } = useParams();
+  const { slug } = useParams();
   const [lesson, setLesson] = useState(null);
+  const [relatedLessons, setRelatedLessons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [source, setSource] = useState('');
-  const [fontSize, setFontSize] = useState(18);
   const [copied, setCopied] = useState(false);
-  const [shareToast, setShareToast] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const contentRef = useRef(null);
-
-  // Handle Scroll Progress safely
-  useEffect(() => {
-    const updateScroll = () => {
-      const currentProgress = window.scrollY;
-      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollHeight > 0) {
-        const progress = Math.min(100, Math.max(0, (currentProgress / scrollHeight) * 100));
-        setScrollProgress(progress);
-      }
-    };
-    window.addEventListener('scroll', updateScroll, { passive: true });
-    return () => window.removeEventListener('scroll', updateScroll);
-  }, []);
 
   useEffect(() => {
-    const fetchContent = async () => {
+    let isMounted = true;
+
+    const loadLesson = async () => {
       setLoading(true);
       setError(null);
-      window.scrollTo(0, 0);
+      setLesson(null);
 
       try {
-        // Fetch from 'jesus_lessons'
-        const { data: jesusData } = await supabase
+        const { data, error: fetchError } = await supabase
           .from('jesus_lessons')
-          .select('lesson_title, message, image_url, created_at')
-          .eq('id', lessonId)
-          .maybeSingle();
+          .select('*')
+          .order('created_at', { ascending: false });
 
-        if (jesusData) {
-          setLesson(jesusData);
-          setSource("Jesus's Lesson");
+        if (fetchError) throw fetchError;
+        if (!isMounted) return;
+
+        const rows = data || [];
+        const matched =
+          rows.find((item) => String(item.id) === slug) || null;
+
+        setLesson(matched);
+
+        if (matched) {
+          const matchedCategory = matched.category || matched.topic || 'Teachings';
+          const others = rows.filter((item) => item.id !== matched.id);
+          const sameCategory = others.filter(
+            (item) => (item.category || item.topic || 'Teachings') === matchedCategory
+          );
+          const pool = sameCategory.length > 0 ? sameCategory : others;
+          setRelatedLessons(pool.slice(0, 3));
         } else {
-          // Fetch from 'church_importance'
-          const { data: impData } = await supabase
-            .from('church_importance')
-            .select('title as lesson_title, message, image_url, created_at')
-            .eq('id', lessonId)
-            .maybeSingle();
-
-          if (impData) {
-            setLesson(impData);
-            setSource('Church Foundation');
-          } else {
-            throw new Error('This lesson transcript could not be found.');
-          }
+          setRelatedLessons([]);
         }
       } catch (err) {
-        setError(err.message);
+        if (isMounted) {
+          setError(err instanceof Error ? err.message : 'Failed to load lesson.');
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
-    if (lessonId) fetchContent();
-  }, [lessonId]);
+    loadLesson();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // Share functionality with fallback toast
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
+
+  const paragraphs = useMemo(
+    () => formatParagraphs(lesson?.message || ''),
+    [lesson?.message]
+  );
+
+  const shareUrl = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    return `${window.location.origin}/lessons/${slug || ''}`;
+  }, [slug]);
+
   const handleShare = async () => {
+    if (!lesson) return;
+
     if (navigator.share) {
       try {
         await navigator.share({
-          title: lesson?.lesson_title,
-          text: `Read this lesson: "${lesson?.lesson_title}"`,
-          url: window.location.href,
+          title: lesson.lesson_title,
+          text: `Read this lesson: ${lesson.lesson_title}`,
+          url: shareUrl,
         });
-      } catch (err) {
-        console.log('Share error:', err);
+        return;
+      } catch {
+        // Fall through to clipboard copy if share sheet is dismissed
       }
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      setShareToast(true);
-      setTimeout(() => setShareToast(false), 2500);
+    }
+
+    if (navigator.clipboard && shareUrl) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        // Ignore clipboard errors in restricted contexts
+      }
     }
   };
 
-  const copyToClipboard = () => {
-    const textContent = contentRef.current ? contentRef.current.innerText : lesson.message;
-    navigator.clipboard.writeText(textContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const downloadAsText = () => {
-    const textContent = contentRef.current ? contentRef.current.innerText : lesson.message;
-    const element = document.createElement("a");
-    const file = new Blob([`${lesson.lesson_title}\nSource: ${source}\n\n${textContent}`], { type: 'text/plain' });
-    element.href = URL.createObjectURL(file);
-    element.download = `${lesson.lesson_title.replace(/\s+/g, '_')}_Lesson.txt`;
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-  };
-
-  if (loading) {
-    return (
-      <div className={styles.statusScreen}>
-        <div className={styles.loaderIconWrapper}>
-          <BookOpen size={32} className={styles.loaderBook} />
-        </div>
-        <p className={styles.loadingText}>Opening lesson transcript...</p>
-      </div>
-    );
-  }
-
-  if (error || !lesson) {
-    return (
-      <div className={styles.statusScreen}>
-        <h2>Lesson Unavailable</h2>
-        <p>{error || "The requested lesson could not be loaded."}</p>
-        <Link to="/lessons" className={styles.errorBtn}>Return to Lessons</Link>
-      </div>
-    );
-  }
-
-  const readingTime = Math.max(1, Math.ceil(lesson.message.split(/\s+/).length / 200));
-
   return (
-    <div className={styles.pageBase}>
-      <Seo 
-        title={lesson.lesson_title} 
-        description={lesson.message.substring(0, 160).replace(/[#*`]/g, '')} 
+    <article className={styles.editorialContainer}>
+      <Seo
+        title={
+          lesson
+            ? `${lesson.lesson_title} | Lessons from Jesus`
+            : 'Lesson Reader | Lessons from Jesus'
+        }
+        description={
+          lesson?.message
+            ? `${formatParagraphs(lesson.message)[0]?.slice(0, 155) || ''}...`
+            : 'Read spiritual lessons, parables, and scripture insights from Jesus Christ.'
+        }
       />
 
-      {/* Progress Bar */}
-      <div className={styles.progressContainer}>
-        <div className={styles.progressBar} style={{ width: `${scrollProgress}%` }} />
-      </div>
-
-      {/* Sticky Top Navbar */}
-      <nav className={styles.stickyNav}>
-        <div className={styles.navInner}>
+      <div className={styles.innerWrapper}>
+        <div className={styles.readerTopNav}>
           <Link to="/lessons" className={styles.backLink}>
             <ArrowLeft size={16} />
-            <span>Lessons</span>
+            <span>Back to All Lessons</span>
           </Link>
 
-          <div className={styles.toolbar}>
-            {/* Font Sizing Controls */}
-            <div className={styles.fontControls}>
-              <button 
-                onClick={() => setFontSize(prev => Math.min(prev + 2, 26))} 
-                title="Increase text size"
-                disabled={fontSize >= 26}
-              >
-                <Type size={16} /><span className={styles.sign}>+</span>
-              </button>
-              <span className={styles.fontIndicator}>{fontSize}px</span>
-              <button 
-                onClick={() => setFontSize(prev => Math.max(prev - 2, 14))} 
-                title="Decrease text size"
-                disabled={fontSize <= 14}
-              >
-                <Type size={13} /><span className={styles.sign}>-</span>
-              </button>
-            </div>
-
-            <div className={styles.divider} />
-
-            <button onClick={copyToClipboard} className={styles.iconBtn} title="Copy Content">
-              {copied ? <CheckCheck size={16} className={styles.successIcon} /> : <Copy size={16} />}
+          {lesson && (
+            <button
+              type="button"
+              onClick={handleShare}
+              className={styles.shareBtn}
+              aria-label="Share lesson"
+            >
+              {copied ? <Check size={16} /> : <Share2 size={16} />}
+              <span>{copied ? 'Link Copied' : 'Share'}</span>
             </button>
-
-            <button onClick={downloadAsText} className={styles.iconBtn} title="Download Plain Text">
-              <Download size={16} />
-            </button>
-            
-            <button onClick={handleShare} className={styles.iconBtn} title="Share Lesson">
-              <Share2 size={16} />
-            </button>
-          </div>
+          )}
         </div>
-      </nav>
 
-      {/* Toast Feedback */}
-      {shareToast && (
-        <div className={styles.toastNotification}>
-          <ShieldCheck size={16} /> Link copied to clipboard!
-        </div>
-      )}
-
-      {/* Article Body */}
-      <article className={styles.article}>
-        {lesson.image_url && (
-          <div className={styles.heroWrapper}>
-            <img src={lesson.image_url} alt={lesson.lesson_title} className={styles.heroImage} />
+        {loading && (
+          <div className={styles.skeletonContainer}>
+            <div className={styles.skeletonLead} />
           </div>
         )}
 
-        <div className={styles.contentWrapper}>
-          <header className={styles.header}>
-            <span className={styles.sourceBadge}>{source}</span>
-            <h1 className={styles.title}>{lesson.lesson_title}</h1>
-            
-            <div className={styles.metadata}>
-              <div className={styles.metaItem}>
-                <Clock size={15} />
-                <span>{readingTime} min read</span>
+        {!loading && error && (
+          <div className={styles.errorBox}>
+            <p>Unable to load this lesson right now. ({error})</p>
+          </div>
+        )}
+
+        {!loading && !error && !lesson && (
+          <div className={styles.emptyState}>
+            <Sparkles size={32} />
+            <h2>Lesson not found</h2>
+            <p>This teaching may have moved or the link may be incomplete.</p>
+            <Link to="/lessons" className={styles.readLink}>
+              Browse All Lessons
+            </Link>
+          </div>
+        )}
+
+        {!loading && !error && lesson && (
+          <>
+            <header className={styles.readerHeader}>
+              <div className={styles.metaRow}>
+                <span className={styles.leadTag}>
+                  <BookOpen size={14} />{' '}
+                  {lesson.category || lesson.topic || 'Teachings'}
+                </span>
+                <span className={styles.readTime}>
+                  <Clock size={14} /> {getReadTime(lesson.message || '')} min read
+                </span>
+                {lesson.created_at && (
+                  <span className={styles.readTime}>
+                    {new Date(lesson.created_at).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </span>
+                )}
               </div>
-              {lesson.created_at && (
-                <div className={styles.metaItem}>
-                  <Calendar size={15} />
-                  <span>{new Date(lesson.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+
+              <h1>{lesson.lesson_title}</h1>
+
+              {lesson.scripture_reference && (
+                <div className={styles.scriptureTag}>
+                  Scripture Reference: {lesson.scripture_reference}
                 </div>
               )}
-            </div>
-          </header>
+            </header>
 
-          <section 
-            className={styles.bodyContent} 
-            ref={contentRef}
-            style={{ fontSize: `${fontSize}px` }}
-          >
-            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-              {lesson.message}
-            </ReactMarkdown>
-          </section>
+            {lesson.image_url && (
+              <div className={styles.readerHeroImage}>
+                <img
+                  src={lesson.image_url}
+                  alt={lesson.lesson_title}
+                />
+              </div>
+            )}
 
-          <footer className={styles.footer}>
-            <div className={styles.footerDivider} />
-            <p>End of Lesson Study</p>
-            <div className={styles.footerActions}>
-              <Link to="/lessons" className={styles.finalLink}>
-                Explore More Lessons
-              </Link>
-              <button 
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} 
-                className={styles.scrollTop}
-              >
-                Back to Top <ChevronUp size={16} />
-              </button>
+            {(lesson.has_audio || lesson.audio_url) && lesson.audio_url && (
+              <div className={styles.audioPlayerBox}>
+                <div className={styles.audioBadge}>
+                  <Volume2 size={16} />
+                  <span>Audio Teaching</span>
+                </div>
+                <audio controls preload="metadata" src={lesson.audio_url}>
+                  Your browser does not support audio playback.
+                </audio>
+              </div>
+            )}
+
+            <div className={styles.readerBody}>
+              {paragraphs.length > 0 ? (
+                paragraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))
+              ) : (
+                <p>{lesson.message}</p>
+              )}
             </div>
-          </footer>
-        </div>
-      </article>
-    </div>
+
+            {relatedLessons.length > 0 && (
+              <section className={styles.gridSection}>
+                <div className={styles.sectionDivider}>
+                  <h3>Continue Reading</h3>
+                  <div className={styles.rule} />
+                </div>
+
+                <div className={styles.lessonsGrid}>
+                  {relatedLessons.map((item) => (
+                    <Link
+                      to={`/lessons/${item.id}`}
+                      key={item.id}
+                      className={styles.lessonCard}
+                    >
+                      <div className={styles.cardContent}>
+                        <div className={styles.cardMeta}>
+                          <span>
+                            <Clock size={12} /> {getReadTime(item.message || '')} min
+                          </span>
+                          {item.scripture_reference && (
+                            <span className={styles.miniReference}>
+                              {item.scripture_reference}
+                            </span>
+                          )}
+                        </div>
+                        <h3>{item.lesson_title}</h3>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </article>
   );
 };
 

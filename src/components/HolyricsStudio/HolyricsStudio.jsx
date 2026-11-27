@@ -4,111 +4,54 @@ import styles from './HolyricsStudio.module.css';
 import { Header } from './components/Header';
 import { LeftColumn } from './components/LeftColumn';
 import { Editor } from './components/Editor';
+import { BibleEditor } from './components/BibleEditor';
 import { Presenter } from './components/Presenter';
 import DevelopmentWarningModal from './components/DevelopmentWarningModal.jsx';
+import CommunicationEditor from './components/CommunicationEditor.jsx';
 
 import { useBroadcastChannel } from './hooks/useBroadcastChannel';
 import { useSongManagement } from './hooks/useSongManagement';
+import useCommunicationManagement from './hooks/useCommunicationManagement.js';
 import { useLivePresentation } from './hooks/useLivePresentation';
-
-import { kjv } from '../../lib/kjv.js';
 
 const initialDefaultFontSize = Number(localStorage.getItem('holyrics_default_fontSize')) || 48;
 
-const useBibleSearch = (query) => {
-  return useMemo(() => {
-    if (!query) {
-      return [];
-    }
-
-    const cleanedQuery = query.trim().toLowerCase();
-    const results = [];
-
-    const bookMatch = Object.keys(kjv).find(b => b.toLowerCase() === cleanedQuery);
-    if (bookMatch) {
-        for (const verse of kjv[bookMatch]) {
-            const verseRef = `${bookMatch} ${verse.chapter}:${verse.verse}`;
-            results.push({ ...verse, ref: verseRef, id: verseRef });
-        }
-        return results.slice(0, 300); 
-    }
-
-    for (const book in kjv) {
-      for (const verse of kjv[book]) {
-        const verseRef = `${book} ${verse.chapter}:${verse.verse}`;
-        if (
-          verseRef.toLowerCase().includes(cleanedQuery) ||
-          verse.text.toLowerCase().includes(cleanedQuery)
-        ) {
-          results.push({ ...verse, ref: verseRef, id: verseRef });
-        }
-      }
-    }
-
-    return results.slice(0, 50); 
-  }, [query]);
-};
-
 export default function HolyricsStudio() {
-  const [visibleColumns, setVisibleColumns] = useState({ list: true, editor: true, presenter: true });
-  const [activeTab, setActiveTab] = useState('setlist');
+  // consolidated state for better readability and fewer state updates
+  const [uiState, setUiState] = useState({
+    visibleColumns: { list: true, editor: true, presenter: true },
+    activeTab: 'setlist',
+    isModalOpen: false,
+    showBibleEditor: false,
+  });
   const [searchTerm, setSearchTerm] = useState('');
-  const [bibleSearch, setBibleSearch] = useState('');
   const [setlist, setSetlist] = useState([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCommunication, setEditingCommunication] = useState(null);
   const displayWindows = useRef({});
-  
-  const bibleSearchResults = useBibleSearch(bibleSearch);
 
+  // useEffect for modal visibility, runs only once
   useEffect(() => {
     const hasSeenModal = sessionStorage.getItem('holyricsStudioModalSeen');
     if (!hasSeenModal) {
-      setIsModalOpen(true);
+      setUiState(prev => ({ ...prev, isModalOpen: true }));
       sessionStorage.setItem('holyricsStudioModalSeen', 'true');
     }
   }, []);
 
   const postMessage = useBroadcastChannel('pefak56_holyrics_channel');
-  
-  const {
-    songs,
-    selectedSongId,
-    setSelectedSongId, // Get the setter
-    editedTitle, setEditedTitle,
-    editedKey, setEditedKey,
-    editedContent, setEditedContent,
-    handleSelectSong,
-    saveChanges,
-    addSong,
-    isSaved
-  } = useSongManagement();
 
-  const {
-    presentingItem,
-    parsedSections,
-    activeSectionIdx,
-    setActiveSectionIdx,
-    isBlackout, setIsBlackout,
-    isClearText, setIsClearText,
-    liveFontSize, setLiveFontSize,
-    liveFontFamily, setLiveFontFamily,
-    liveFontColor, setLiveFontColor,
-    isFitText, setIsFitText, 
-    handleGoLive,
-    transition, setTransition, // Add transition state
-    slideDirection, setSlideDirection, // Add slideDirection state
-  } = useLivePresentation(postMessage, {
-    fontSize: initialDefaultFontSize
-  });
+  const songManagement = useSongManagement();
+  const communicationManagement = useCommunicationManagement();
+  const livePresentation = useLivePresentation(postMessage, { fontSize: initialDefaultFontSize });
 
   const handleSetDefaultFontSize = useCallback((size) => {
     localStorage.setItem('holyrics_default_fontSize', size);
-    setLiveFontSize(size); 
-  }, [setLiveFontSize]);
+    livePresentation.setLiveFontSize(size);
+  }, [livePresentation.setLiveFontSize]);
 
   const addToSetlist = useCallback((item) => {
     setSetlist((prev) => prev.some((s) => s.id === item.id) ? prev : [...prev, item]);
-    setActiveTab('setlist');
+    setUiState(prev => ({ ...prev, activeTab: 'setlist' }));
   }, []);
 
   const removeFromSetlist = useCallback((itemId) => {
@@ -116,39 +59,33 @@ export default function HolyricsStudio() {
   }, []);
 
   const handleSaveChanges = useCallback(() => {
-    saveChanges(setlist, setSetlist);
-    // Deselect the song after saving
-    setSelectedSongId(null);
-  }, [saveChanges, setlist, setSelectedSongId]);
+    songManagement.saveChanges(setlist, setSetlist);
+    songManagement.setSelectedSongId(null);
+  }, [songManagement, setlist]);
 
   const handleCloseEditor = useCallback(() => {
-    setSelectedSongId(null);
-  }, [setSelectedSongId]);
+    songManagement.setSelectedSongId(null);
+  }, [songManagement]);
 
   const toggleDisplayWindow = useCallback(async (route, name) => {
     const windowRef = displayWindows.current[name];
-
     if (windowRef && !windowRef.closed) {
       windowRef.close();
       displayWindows.current[name] = null;
     } else {
-      let windowFeatures = `width=${window.screen.width},height=${window.screen.height},scrollbars=no,status=no,toolbar=no,location=no,menubar=no`;
-
+      let features = `width=${window.screen.width},height=${window.screen.height},scrollbars=no,status=no,toolbar=no,location=no,menubar=no`;
       if ('getScreenDetails' in window) {
         try {
           const screenDetails = await window.getScreenDetails();
           const secondaryScreen = screenDetails.screens.find(s => !s.isPrimary);
-
           if (secondaryScreen) {
-            windowFeatures = `left=${secondaryScreen.availLeft},top=${secondaryScreen.availTop},width=${secondaryScreen.width},height=${secondaryScreen.height},scrollbars=no,status=no,toolbar=no,location=no,menubar=no`;
+            features = `left=${secondaryScreen.availLeft},top=${secondaryScreen.availTop},width=${secondaryScreen.width},height=${secondaryScreen.height},scrollbars=no,status=no,toolbar=no,location=no,menubar=no`;
           }
         } catch (err) {
           console.error("Could not get screen details:", err);
         }
       }
-
-      const newWindow = window.open(route, name, windowFeatures);
-      displayWindows.current[name] = newWindow;
+      displayWindows.current[name] = window.open(route, name, features);
     }
   }, []);
 
@@ -159,93 +96,123 @@ export default function HolyricsStudio() {
         toggleDisplayWindow('/presenter/main', 'main');
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleDisplayWindow]);
 
   const handleSectionSelect = useCallback((sectionId) => {
-    const sectionIndex = parsedSections.findIndex(s => s.id === sectionId);
+    const sectionIndex = livePresentation.parsedSections.findIndex(s => s.id === sectionId);
     if (sectionIndex > -1) {
-      setActiveSectionIdx(sectionIndex);
+      livePresentation.setActiveSectionIdx(sectionIndex);
     }
-  }, [parsedSections, setActiveSectionIdx]);
+  }, [livePresentation.parsedSections, livePresentation.setActiveSectionIdx]);
 
   const handlePrev = useCallback(() => {
-    if (activeSectionIdx > 0) {
-      setActiveSectionIdx(activeSectionIdx - 1);
+    if (livePresentation.activeSectionIdx > 0) {
+      livePresentation.setActiveSectionIdx(livePresentation.activeSectionIdx - 1);
     }
-  }, [activeSectionIdx, setActiveSectionIdx]);
+  }, [livePresentation.activeSectionIdx, livePresentation.setActiveSectionIdx]);
 
   const handleNext = useCallback(() => {
-    if (parsedSections && activeSectionIdx < parsedSections.length - 1) {
-      setActiveSectionIdx(activeSectionIdx + 1);
+    if (livePresentation.parsedSections && livePresentation.activeSectionIdx < livePresentation.parsedSections.length - 1) {
+      livePresentation.setActiveSectionIdx(livePresentation.activeSectionIdx + 1);
     }
-  }, [activeSectionIdx, parsedSections, setActiveSectionIdx]);
+  }, [livePresentation.activeSectionIdx, livePresentation.parsedSections, livePresentation.setActiveSectionIdx]);
+
+  const handleCommunicationSave = (data) => {
+    if (editingCommunication) {
+      communicationManagement.updateCommunication(editingCommunication.id, data);
+    } else {
+      communicationManagement.addCommunication(data);
+    }
+    postMessage(data);
+  };
+
+  const openCommunicationEditor = (mode, communication = null) => {
+    setEditingCommunication(communication ? { ...communication, mode } : { mode });
+  };
+
+  const handleVerseSelect = (verse) => {
+    livePresentation.handleGoLive(verse);
+  };
+  
+  const selectedSong = useMemo(() => songManagement.songs.find(s => s.id === songManagement.selectedSongId), [songManagement.songs, songManagement.selectedSongId]);
 
   return (
     <div className={styles.studioContainer}>
-      <DevelopmentWarningModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <DevelopmentWarningModal isOpen={uiState.isModalOpen} onClose={() => setUiState(prev => ({...prev, isModalOpen: false}))} />
       <Header
-        visibleColumns={visibleColumns}
-        setVisibleColumns={setVisibleColumns}
-        addSong={addSong}
+        visibleColumns={uiState.visibleColumns}
+        setVisibleColumns={(cols) => setUiState(prev => ({ ...prev, visibleColumns: cols }))}
+        addSong={songManagement.addSong}
         openDisplayWindow={toggleDisplayWindow}
+        openCommunicationEditor={openCommunicationEditor}
+        toggleBibleEditor={() => setUiState(prev => ({...prev, showBibleEditor: !prev.showBibleEditor}))}
       />
 
+      {editingCommunication && (
+        <CommunicationEditor
+          initialData={editingCommunication}
+          onSave={handleCommunicationSave}
+          onClose={() => setEditingCommunication(null)}
+        />
+      )}
+
       <div className={styles.studioLayout}>
-        {visibleColumns.list && (
+        {uiState.visibleColumns.list && (
           <LeftColumn
-            activeTab={activeTab} setActiveTab={setActiveTab}
+            activeTab={uiState.activeTab} setActiveTab={(tab) => setUiState(prev => ({...prev, activeTab: tab}))}
             setlist={setlist}
             searchTerm={searchTerm} setSearchTerm={setSearchTerm}
-            songs={songs}
+            songs={songManagement.songs}
+            communications={communicationManagement.communications}
             addToSetlist={addToSetlist}
-            bibleSearch={bibleSearch} setBibleSearch={setBibleSearch}
-            bibleVerses={bibleSearchResults} 
-            handleGoLive={handleGoLive}
-            selectedSongId={selectedSongId}
-            handleSelectSong={handleSelectSong}
+            handleGoLive={livePresentation.handleGoLive}
+            selectedSongId={songManagement.selectedSongId}
+            handleSelectSong={songManagement.handleSelectSong}
             removeFromSetlist={removeFromSetlist}
-            presentingItemId={presentingItem?.id}
+            presentingItemId={livePresentation.presentingItem?.id}
+            deleteCommunication={communicationManagement.deleteCommunication}
+            editCommunication={(comm) => openCommunicationEditor(comm.mode, comm)}
           />
         )}
 
-        {visibleColumns.editor && (
+        {uiState.showBibleEditor && 
+          <BibleEditor onVerseSelect={handleVerseSelect} />
+        }
+
+        {uiState.visibleColumns.editor && !uiState.showBibleEditor && (
           <Editor
-            selectedSongId={selectedSongId}
-            editedTitle={editedTitle} setEditedTitle={setEditedTitle}
-            editedKey={editedKey} setEditedKey={setEditedKey}
-            editedContent={editedContent} setEditedContent={setEditedContent}
-            liveFontFamily={liveFontFamily} setLiveFontFamily={setLiveFontFamily}
-            liveFontSize={liveFontSize} setLiveFontSize={setLiveFontSize}
-            liveFontColor={liveFontColor} setLiveFontColor={setLiveFontColor}
-            isFitText={isFitText} setIsFitText={setIsFitText}
-            transition={transition} setTransition={setTransition} // Pass transition state to Editor
-            slideDirection={slideDirection} setSlideDirection={setSlideDirection} // Pass slideDirection state to Editor
+            selectedItem={selectedSong}
+            editedTitle={songManagement.editedTitle} setEditedTitle={songManagement.setEditedTitle}
+            editedKey={songManagement.editedKey} setEditedKey={songManagement.setEditedKey}
+            editedContent={songManagement.editedContent} setEditedContent={songManagement.setEditedContent}
+            liveFontFamily={livePresentation.liveFontFamily} setLiveFontFamily={livePresentation.setLiveFontFamily}
+            liveFontSize={livePresentation.liveFontSize} setLiveFontSize={livePresentation.setLiveFontSize}
+            liveFontColor={livePresentation.liveFontColor} setLiveFontColor={livePresentation.setLiveFontColor}
+            isFitText={livePresentation.isFitText} setIsFitText={livePresentation.setIsFitText}
+            transition={livePresentation.transition} setTransition={livePresentation.setTransition} 
+            slideDirection={livePresentation.slideDirection} setSlideDirection={livePresentation.setSlideDirection} 
             saveChanges={handleSaveChanges}
-            isSaved={isSaved}
+            isSaved={songManagement.isSaved}
             setDefaultFontSize={handleSetDefaultFontSize}
             handleClose={handleCloseEditor} 
           />
         )}
 
-        {visibleColumns.presenter && (
+        {uiState.visibleColumns.presenter && (
           <Presenter
-            liveObject={presentingItem}
-            isLive={!!presentingItem}
-            isBlackout={isBlackout}
-            setIsBlackout={setIsBlackout}
-            isClearText={isClearText}
-            sections={parsedSections}
-            activeSection={parsedSections[activeSectionIdx]?.id}
+            liveObject={livePresentation.presentingItem}
+            isLive={!!livePresentation.presentingItem}
+            isBlackout={livePresentation.isBlackout}
+            setIsBlackout={livePresentation.setIsBlackout}
+            isClearText={livePresentation.isClearText}
+            sections={livePresentation.parsedSections}
+            activeSection={livePresentation.parsedSections[livePresentation.activeSectionIdx]?.id}
             handleSectionSelect={handleSectionSelect}
             handlePrev={handlePrev}
             handleNext={handleNext}
-            styleSettings={{ liveFontFamily, liveFontSize, liveFontColor, isFitText, transition, slideDirection }} // Pass transition to Presenter
+            styleSettings={{ ...livePresentation.styleSettings }} 
           />
         )}
       </div>

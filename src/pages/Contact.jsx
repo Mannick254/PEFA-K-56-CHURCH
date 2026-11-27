@@ -1,10 +1,41 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { supabase } from '../supabaseClient';
 import styles from '../styles/Contact.module.css';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import { FaFacebook, FaInstagram, FaTwitter } from 'react-icons/fa';
 import Seo from '../components/Seo';
 
 const Contact = () => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+
+    const { data, error } = await supabase
+      .from('contacts')
+      .insert([{ name, email, subject, message }]);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setSubmitted(true);
+      setName('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
+    }
+
+    setSubmitting(false);
+  };
+
   return (
     <div className={styles.contactPage}>
         <Seo 
@@ -42,25 +73,35 @@ const Contact = () => {
 
         <div className={styles.contactFormWrapper}>
           <h3>Send a Message</h3>
-          <form className={styles.contactForm}>
-            <div className={styles.inputGroup}>
-              <label htmlFor="name">Full Name</label>
-              <input type="text" id="name" name="name" required />
+          {submitted ? (
+            <div className={styles.thankYouMessage}>
+              <h2>Thank you!</h2>
+              <p>Your message has been sent. We'll get back to you soon.</p>
             </div>
-            <div className={styles.inputGroup}>
-              <label htmlFor="email">Email Address</label>
-              <input type="email" id="email" name="email" required />
-            </div>
-            <div className={styles.inputGroup}>
-              <label htmlFor="subject">Subject</label>
-              <input type="text" id="subject" name="subject" required />
-            </div>
-            <div className={styles.inputGroup}>
-              <label htmlFor="message">Message</label>
-              <textarea id="message" name="message" rows="5" required></textarea>
-            </div>
-            <button type="submit" className={styles.submitBtn}>Send Message</button>
-          </form>
+          ) : (
+            <form onSubmit={handleSubmit} className={styles.contactForm}>
+              <div className={styles.inputGroup}>
+                <label htmlFor="name">Full Name</label>
+                <input type="text" id="name" name="name" value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div className={styles.inputGroup}>
+                <label htmlFor="email">Email Address</label>
+                <input type="email" id="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+              <div className={styles.inputGroup}>
+                <label htmlFor="subject">Subject</label>
+                <input type="text" id="subject" name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} required />
+              </div>
+              <div className={styles.inputGroup}>
+                <label htmlFor="message">Message</label>
+                <textarea id="message" name="message" rows="5" value={message} onChange={(e) => setMessage(e.target.value)} required></textarea>
+              </div>
+              {error && <p className={styles.error}>{error}</p>}
+              <button type="submit" className={styles.submitBtn} disabled={submitting}>
+                {submitting ? 'Sending...' : 'Send Message'}
+              </button>
+            </form>
+          )}
         </div>
       </div>
 

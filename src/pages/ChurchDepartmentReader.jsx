@@ -9,8 +9,17 @@ import styles from '../styles/ChurchDepartmentReader.module.css';
 import readerStyles from '../styles/SermonReader.module.css';
 import Seo from '../components/Seo';
 
+// Helper function to convert a title to a URL-friendly slug
+const toSlug = (title) => {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, ''); // remove non-alphanumeric characters
+};
+
 const ChurchDepartmentReader = () => {
-  const { id } = useParams();
+  const { nameSlug } = useParams();
   const navigate = useNavigate();
   const [dept, setDept] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,7 +30,7 @@ const ChurchDepartmentReader = () => {
     const loadData = async () => {
       setLoading(true);
       try {
-        const staticDept = STATIC_MINISTRIES.find(d => d.id === id);
+        const staticDept = STATIC_MINISTRIES.find(d => toSlug(d.name) === nameSlug);
         
         if (!staticDept) {
           setLoading(false);
@@ -47,7 +56,7 @@ const ChurchDepartmentReader = () => {
 
         setDept(activeDept);
 
-        const related = STATIC_MINISTRIES.filter(d => d.id !== id).slice(0, 3);
+        const related = STATIC_MINISTRIES.filter(d => toSlug(d.name) !== nameSlug).slice(0, 3);
         setRelatedDepts(related);
 
       } catch (err) {
@@ -59,7 +68,11 @@ const ChurchDepartmentReader = () => {
 
     loadData();
     window.scrollTo(0, 0);
-  }, [id]);
+  }, [nameSlug]);
+
+  const handleLoginRedirect = () => {
+    navigate('/discipleship/login');
+  };
 
   if (loading) {
     return (
@@ -87,16 +100,7 @@ const ChurchDepartmentReader = () => {
     <main className={styles.wrapper}>
       <Seo title={`${dept.name} | PEFA Kawangware 56`} description={dept.description.substring(0, 160)} />
 
-      <div className={styles.editorialBar}>
-        <div className={styles.editorialBarInner}>
-          <Link to="/church-department" className={styles.backLink}>
-            <Icons.ArrowLeft size={14} /> Back to Directory
-          </Link>
-          <span className={styles.categoryBadge}>{dept.category}</span>
-        </div>
-      </div>
-
-      <article className={styles.articleContainer}>
+      <article className={readerStyles.sermonArticle}>
         <header className={styles.articleHeader}>
           <h1 className={styles.articleTitle}>{dept.name}</h1>
           <p className={styles.articleSubheading}>
@@ -164,6 +168,17 @@ const ChurchDepartmentReader = () => {
                 </p>
               );
             })}
+            
+            {nameSlug === 'discipleship-mentorship' && (
+              <div className={styles.ctaBox}>
+              <div className={styles.ctaHeader}>
+                <Icons.UserPlus size={22} className={styles.ctaIcon} />
+                <h3>Discipleship Program Portal</h3>
+              </div>
+              <p>Access exclusive resources, track your progress, and connect with your mentor.</p>
+              <button className={styles.joinButton} onClick={handleLoginRedirect}>Login to Program</button>
+            </div>
+            )}
 
             <div className={styles.ctaBox}>
               <div className={styles.ctaHeader}>
@@ -208,7 +223,7 @@ const ChurchDepartmentReader = () => {
             <h3 className={styles.relatedHeading}>MORE MINISTRIES</h3>
             <div className={styles.relatedGrid}>
               {relatedDepts.map(item => (
-                <Link key={item.id} to={`/church-department-reader/${item.id}`} className={styles.relatedCard}>
+                <Link key={item.id} to={`/church-department-reader/${toSlug(item.name)}`} className={styles.relatedCard}>
                   <img src={item.image} alt={item.name} className={styles.relatedImage} />
                   <div className={styles.relatedContent}>
                     <span className={styles.relatedTag}>MINISTRY</span>

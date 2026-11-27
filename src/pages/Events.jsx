@@ -5,6 +5,11 @@ import Seo from '../components/Seo';
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, Search, Clock, ChevronRight } from 'lucide-react';
 
+const toSlug = (title) => {
+  if (!title) return '';
+  return title.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+};
+
 const Events = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -62,8 +67,9 @@ const Events = () => {
   return (
     <div className={styles.container}>
       <Seo 
-        title="Events" 
-        description="Stay up to date with the latest events at PEFA Kawangware 56."
+        title="Church Events | PEFA Kawangware 56"
+        description="Stay up to date with the latest events, services, and community gatherings at PEFA Kawangware 56."
+        keywords="church events, PEFA events, Nairobi church services, Christian gatherings, community outreach"
         url="/events"
         type="website"
       />
@@ -115,7 +121,7 @@ const Events = () => {
           {filteredEvents.length > 0 ? (
             <div className={styles.eventsGrid}>
               {filteredEvents.map((item) => (
-                <Link to={`/event/${item.id}`} key={item.id} className={styles.eventCard}>
+                <Link to={`/event/${toSlug(item.title)}`} key={item.id} className={styles.eventCard}>
                   <div className={styles.cardContent}>
                     <div className={styles.dateBadge}>
                        <span className={styles.dateDay}>{new Date(item.date).getDate()}</span>

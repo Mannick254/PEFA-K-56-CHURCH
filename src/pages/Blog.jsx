@@ -6,10 +6,10 @@ import styles from '../styles/Blog.module.css';
 import Seo from '../components/Seo';
 import { supabase } from '../supabaseClient';
 
-const KindnessCarousel = React.lazy(() => import('../components/KindnessCarousel'));
-const ChurchImportance = React.lazy(() => import('../components/ChurchImportance'));
+const KindnessCarousel = React.lazy(() => import('../components/sections/KindnessCarousel'));
+const ChurchImportance = React.lazy(() => import('../components/sections/ChurchImportance'));
 const JesusLessons = React.lazy(() => import('../components/JesusLessons'));
-const UpcomingEvents = React.lazy(() => import('../components/UpcomingEvents'));
+const UpcomingEvents = React.lazy(() => import('../components/sections/UpcomingEvents'));
 const LoadingFallback = () => <div className={styles.suspenseLoader}>Loading editorial experience...</div>;
 
 // Helper to calculate estimated read time
@@ -17,6 +17,15 @@ const calculateReadTime = (content = '') => {
   const wordsPerMinute = 200;
   const words = content.trim().split(/\s+/).length;
   return Math.max(1, Math.ceil(words / wordsPerMinute));
+};
+
+// Helper function to convert a title to a URL-friendly slug
+const toSlug = (title) => {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, ''); // remove non-alphanumeric characters
 };
 
 const Blog = () => {
@@ -146,7 +155,7 @@ const Blog = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6 }}
                 >
-                  <Link to={`/blog/${heroPost.id}`} className={styles.heroLink}>
+                  <Link to={`/blog/${toSlug(heroPost.title)}`} className={styles.heroLink}>
                     <div className={styles.heroImageWrapper}>
                       <img src={heroPost.image_url} alt={heroPost.title} loading="eager" />
                       <span className={styles.categoryBadge}>{heroPost.category || 'Featured'}</span>
@@ -176,7 +185,7 @@ const Blog = () => {
                   </div>
                   <div className={styles.sidebarList}>
                     {sideHighlightPosts.map((post, idx) => (
-                      <Link to={`/blog/${post.id}`} key={post.id} className={styles.sidebarItem}>
+                      <Link to={`/blog/${toSlug(post.title)}`} key={post.id} className={styles.sidebarItem}>
                         <span className={styles.itemIndex}>0{idx + 1}</span>
                         <div className={styles.itemContent}>
                           <span className={styles.subCategory}>{post.category}</span>
@@ -209,7 +218,7 @@ const Blog = () => {
                         animate="visible"
                         layout
                       >
-                        <Link to={`/blog/${post.id}`} className={styles.newsCard}>
+                        <Link to={`/blog/${toSlug(post.title)}`} className={styles.newsCard}>
                           <div className={styles.cardImageWrapper}>
                             <img src={post.image_url} alt={post.title} loading="lazy" />
                             <span className={styles.cardCategory}>{post.category}</span>

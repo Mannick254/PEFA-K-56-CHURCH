@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -98,8 +99,9 @@ const JesusLessons = () => {
   return (
     <div className={styles.editorialContainer}>
       <Seo
-        title="Teachings & Scripture Insights | CNN Style Newsroom"
+        title="Teachings & Scripture Insights | Jesus's Lessons"
         description="Explore deep spiritual lessons, teachings, and scripture analysis from Jesus Christ."
+        keywords="Jesus's teachings, scripture analysis, spiritual insights, biblical studies, Christian lessons"
       />
 
       {/* Breaking / Featured Scripture Banner */}

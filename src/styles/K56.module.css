@@ -1,0 +1,624 @@
+/* K56.module.css — Strictly scoped styles for K56Gallery */
+
+.gallerySection {
+  --k56-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --k56-text-primary: #f8fafc;
+  --k56-text-secondary: #cbd5e1;
+  --k56-text-muted: #a8b2c1;
+  --k56-accent: #d97706;
+  --k56-accent-bright: #f59e0b;
+  --k56-surface-dark: #070a10;
+  --k56-surface-elevated: #0f172a;
+
+  width: 100%;
+  padding: 2rem 0;
+  color: var(--k56-text-primary);
+  background-color: var(--k56-surface-dark);
+  font-family: var(--k56-font-sans);
+}
+
+.container {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  font-family: inherit;
+  color: var(--k56-text-primary);
+}
+
+/* Header Bar */
+.galleryHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.headerTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.headerBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--k56-font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.aiIcon {
+  flex-shrink: 0;
+  color: #fbbf24;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--k56-font-sans);
+  font-size: 1.8rem;
+  line-height: 1.2;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.subtitleInline {
+  font-family: var(--k56-font-sans);
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--k56-text-muted);
+}
+
+/* Search Input */
+.headerControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.searchBarWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 250px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.8rem;
+  color: var(--k56-text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.55rem 2.1rem 0.55rem 2.35rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.85);
+  color: #ffffff;
+  font-family: var(--k56-font-sans);
+  font-size: 0.9rem;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.searchInput::placeholder {
+  color: #64748b;
+  font-family: var(--k56-font-sans);
+}
+
+.searchInput:focus {
+  border-color: var(--k56-accent);
+  background: rgba(15, 23, 42, 0.98);
+}
+
+.clearSearch {
+  position: absolute;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--k56-text-muted);
+  font-family: var(--k56-font-sans);
+  cursor: pointer;
+}
+
+.clearSearch:hover {
+  color: #ffffff;
+}
+
+/* Category Filter Bar */
+.filterWrapper {
+  margin-bottom: 1.75rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.filterWrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  width: max-content;
+  min-width: 100%;
+}
+
+.filterBtn {
+  position: relative;
+  min-height: 36px;
+  padding: 0.45rem 0.85rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--k56-text-muted);
+  font-family: var(--k56-font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.filterBtn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.filterBtn.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.activeUnderline {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: -0.35rem;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--k56-accent);
+}
+
+/* Sections */
+.mediaSection {
+  margin-bottom: 2.5rem;
+}
+
+.sectionHeaderCompact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--k56-font-sans);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+
+/* Al Jazeera 9:16 Vertical Videos — 5 per row on desktop */
+.ajFormatLabel {
+  font-family: var(--k56-font-sans);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--k56-accent-bright);
+}
+
+.ajVerticalGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.ajVerticalStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #182030 0%, var(--k56-surface-dark) 100%);
+  color: #ffffff;
+  font-family: var(--k56-font-sans);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ajVerticalStage:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 158, 11, 0.48);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+}
+
+.ajVerticalVideo {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ajCoverFit {
+  object-fit: cover;
+}
+
+.ajContainFit {
+  object-fit: contain;
+}
+
+.ajTopGradient {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 82px;
+  background: linear-gradient(to bottom, rgba(7, 10, 16, 0.84), transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ajTopBar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.ajLiveTag {
+  background: var(--k56-accent);
+  color: #ffffff;
+  font-family: var(--k56-font-sans);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  padding: 3px 7px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.ajCategoryPill {
+  background: rgba(11, 15, 23, 0.85);
+  color: #f8fafc;
+  font-family: var(--k56-font-sans);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 3px 7px;
+  border-radius: 4px;
+  backdrop-filter: blur(6px);
+}
+
+.ajCenterBadge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(11, 15, 23, 0.72);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.ajVerticalStage:hover .ajCenterBadge {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(217, 119, 6, 0.92);
+  opacity: 1;
+}
+
+.ajLowerThird {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  background: rgba(10, 14, 22, 0.95);
+  border-left: 3px solid var(--k56-accent);
+  padding: 8px 10px;
+  border-radius: 5px;
+  backdrop-filter: blur(8px);
+}
+
+.ajHeadline {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--k56-font-sans);
+  font-size: 0.84rem;
+  line-height: 1.3;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Boundary-free Natural Scale Image Flow (No borders, cards, or aspect-ratio cropping) */
+.imageMasonry {
+  column-count: 4;
+  column-gap: 0.85rem;
+}
+
+.imageTile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 0.85rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--k56-font-sans);
+  text-align: left;
+  break-inside: avoid;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.naturalImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  transition: transform 0.28s ease, filter 0.28s ease;
+}
+
+.imageTile:hover .naturalImage {
+  transform: scale(1.02);
+  filter: brightness(0.84);
+}
+
+.aiBadge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-family: var(--k56-font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(7, 10, 16, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.tileCaptionBar {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1.25rem 0.75rem 0.7rem;
+  background: linear-gradient(to top, rgba(7, 10, 16, 0.9), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.imageTile:hover .tileCaptionBar,
+.imageTile:focus-visible .tileCaptionBar {
+  opacity: 1;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.14rem 0.45rem;
+  border-radius: 3px;
+  font-family: var(--k56-font-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--k56-accent);
+}
+
+.captionText {
+  display: block;
+  font-family: var(--k56-font-sans);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Skeleton Loading */
+.skeletonCard {
+  width: 100%;
+  height: 220px;
+  margin-bottom: 0.85rem;
+  break-inside: avoid;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.pulse {
+  animation: k56Pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes k56Pulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Empty State & View All */
+.noResults {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-family: var(--k56-font-sans);
+}
+
+.noResults h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--k56-font-sans);
+  font-size: 1.1rem;
+  color: #ffffff;
+}
+
+.noResults p {
+  margin: 0;
+  font-family: var(--k56-font-sans);
+  font-size: 0.9rem;
+  color: var(--k56-text-muted);
+}
+
+.viewAllContainer {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.viewAllButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 42px;
+  padding: 0.8rem 1.6rem;
+  border-radius: 8px;
+  font-family: var(--k56-font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: #ffffff;
+  background: var(--k56-accent);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: all 0.2s ease;
+}
+
+.viewAllButton:hover {
+  background: #b45309;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+}
+
+/* Tablet & Mobile Refinements */
+@media (max-width: 1180px) {
+  .ajVerticalGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .imageMasonry {
+    column-count: 3;
+  }
+}
+
+@media (max-width: 768px) {
+  .gallerySection {
+    padding: 1.35rem 0 2rem;
+  }
+
+  .container {
+    padding: 0 0.85rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .subtitleInline {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.9rem;
+  }
+
+  .headerControls,
+  .searchBarWrapper {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ajVerticalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .ajHeadline {
+    font-size: 0.78rem;
+  }
+
+  .imageMasonry {
+    column-count: 2;
+    column-gap: 0.55rem;
+  }
+
+  .imageTile {
+    margin-bottom: 0.55rem;
+  }
+
+  /* Keep captions readable on touch screens without hover */
+  .tileCaptionBar {
+    opacity: 1;
+    padding: 1rem 0.55rem 0.5rem;
+  }
+
+  .captionText {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .ajVerticalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .imageMasonry {
+    column-count: 1;
+  }
+}

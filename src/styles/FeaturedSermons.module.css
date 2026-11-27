@@ -10,6 +10,7 @@
   /* Header Styling */
   .sectionHeader {
     margin-bottom: 1.5rem;
+    margin-left: 5%;
   }
   
   .kickerRow {
@@ -56,6 +57,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1.25rem;
+    margin-left: 5%;
   }
   
   /* Individual Card */
@@ -232,5 +234,13 @@
   
     .imageWrapper {
       height: 180px;
+    }
+
+    .sectionHeader {
+        margin-left: 0;
+    }
+
+    .featuredGrid {
+        margin-left: 0;
     }
   }

@@ -1,60 +1,73 @@
 /* src/styles/IctContact.modern.module.css */
+
+/* Aljazeera-inspired color palette */
+:root {
+  --aj-background: #fdfdfd; /* Off-white for a clean, news-like feel */
+  --aj-text: #212121; /* Dark grey for readability */
+  --aj-red: #c92127; /* Aljazeera's signature red */
+  --aj-dark-red: #a81c21; /* Darker red for hover states */
+  --aj-border: #e0e0e0; /* Light grey for borders and separators */
+}
+
 .pageWrapper {
-  background-color: #0b0f17;
-  color: #f1f5f9;
+  background-color: var(--aj-background);
+  color: var(--aj-text);
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Georgia', 'Times New Roman', serif; /* Serif font for a classic, authoritative look */
 }
 
 .mainContent {
-  padding: 6rem 0;
+  padding: 5rem 0;
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 2rem;
 }
 
 .header {
   text-align: center;
   margin-bottom: 4rem;
+  border-bottom: 2px solid var(--aj-red);
+  padding-bottom: 1.5rem;
 }
 
 .title {
-  font-size: 2.8rem;
-  font-weight: 900;
-  color: #ffffff;
-  margin-bottom: 1rem;
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--aj-text);
+  margin-bottom: 0.5rem;
 }
 
 .subtitle {
-  font-size: 1.1rem;
-  color: #94a3b8;
-  max-width: 650px;
+  font-size: 1.2rem;
+  color: #616161; /* Slightly lighter grey for the subtitle */
+  max-width: 700px;
   margin: 0 auto;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .contactGrid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
+  grid-template-columns: 2fr 1fr;
   gap: 3rem;
-  background-color: #131b2e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  overflow: hidden;
 }
 
 .contactForm {
-  padding: 3rem;
+  padding: 2.5rem;
+  background-color: #ffffff;
+  border: 1px solid var(--aj-border);
+  border-radius: 4px;
 }
 
 .contactForm h3 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #f8fafc;
-    margin-bottom: 2rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--aj-text);
+  margin-bottom: 2rem;
+  border-left: 4px solid var(--aj-red);
+  padding-left: 1rem;
 }
 
 .formGroup {
@@ -65,108 +78,95 @@
   display: block;
   margin-bottom: 0.5rem;
   font-weight: 600;
-  font-size: 0.875rem;
-  color: #cbd5e1;
+  font-size: 0.9rem;
+  color: var(--aj-text);
 }
 
 .formGroup input,
 .formGroup textarea {
   width: 100%;
-  padding: 0.85rem 1rem;
-  background-color: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  background-color: var(--aj-background);
+  border: 1px solid var(--aj-border);
+  border-radius: 3px;
   font-size: 1rem;
-  color: #f1f5f9;
+  color: var(--aj-text);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .formGroup input:focus,
 .formGroup textarea:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+  border-color: var(--aj-red);
+  box-shadow: 0 0 0 2px rgba(201, 33, 39, 0.2);
 }
 
 .formGroup textarea {
-    min-height: 120px;
+  min-height: 140px;
 }
 
-.submitBtn {
+.submitButton {
   width: 100%;
   padding: 0.9rem 1rem;
-  background-color: #2563eb;
-  color: white;
+  background-color: var(--aj-red);
+  color: #ffffff;
   border: none;
-  border-radius: 6px;
-  font-size: 1rem;
+  border-radius: 3px;
+  font-size: 1.1rem;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.3s;
+  text-transform: uppercase;
 }
 
-.submitBtn:hover {
-  background-color: #1d4ed8;
+.submitButton:hover {
+  background-color: var(--aj-dark-red);
 }
 
 .contactInfo {
-  background-color: #1e293b;
-  padding: 3rem;
+  padding-top: 1rem;
 }
 
-.infoBlock {
-  display: flex;
-  align-items: start;
-  gap: 1.25rem;
-  margin-bottom: 2.5rem;
-}
-
-.infoBlock:last-child {
-    margin-bottom: 0;
-}
-
-.icon {
-  color: #3b82f6;
-  flex-shrink: 0;
-}
-
-.infoBlock h4 {
-  margin: 0 0 0.25rem 0;
-  font-size: 1.1rem;
-  color: #f8fafc;
+.contactInfo h3 {
+  font-size: 1.8rem;
   font-weight: 700;
+  color: var(--aj-text);
+  margin-bottom: 2rem;
+  border-left: 4px solid var(--aj-red);
+  padding-left: 1rem;
 }
 
-.infoBlock p,
-.infoBlock a {
-  margin: 0;
-  color: #94a3b8;
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition: color 0.2s;
+.contactInfo p {
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
 }
 
-.infoBlock a:hover {
-    color: #3b82f6;
+.contactInfo strong {
+  color: var(--aj-text);
 }
 
+/* Responsive adjustments */
 @media (max-width: 900px) {
   .contactGrid {
     grid-template-columns: 1fr;
   }
-  .contactInfo {
-    order: -1;
-  }
 }
 
 @media (max-width: 600px) {
-    .mainContent {
-        padding: 4rem 0;
-    }
-    .title {
-        font-size: 2.2rem;
-    }
-    .contactForm, .contactInfo {
-        padding: 2rem;
-    }
+  .mainContent {
+    padding: 3rem 0;
+  }
+
+  .container {
+    padding: 0 1rem;
+  }
+
+  .title {
+    font-size: 2.5rem;
+  }
+
+  .contactForm {
+    padding: 2rem;
+  }
 }

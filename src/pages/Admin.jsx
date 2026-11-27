@@ -13,9 +13,9 @@ const Admin = () => {
   return (
     <DrawerProvider>
       <>
-        <div className={styles.adminLayout}>
+        <div className={styles.adminContainer}>
           <AdminNavbar />
-          <main className={styles.mainContent}>
+          <main className={styles.main}>
             <div className={styles.contentWrapper}>
               {showAdminBreadcrumb && <AdminBreadcrumb />}
               <div className={styles.outletContainer}>

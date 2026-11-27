@@ -1,303 +1,401 @@
 /* SermonReader.module.css */
+/* Al Jazeera–inspired editorial design system:
+   - Crisp white surfaces (#ffffff), warm off-white chrome (#f8f9fa), deep slate ink (#0f172a)
+   - Signature Al Jazeera Amber/Gold (#fa9000) & Broadcast Red (#d9232e) accents
+   - Editorial serif body typography paired with clean geometric sans-serif UI controls
+*/
 
-.readerContainer {
-  background-color: #ffffff;
-  color: #0f172a;
-  min-height: 100vh;
-  padding-bottom: 4rem;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+:root {
+  --aj-amber: #fa9000;
+  --aj-amber-hover: #e08000;
+  --aj-amber-soft: #fff8eb;
+  --aj-red: #d9232e;
+  --aj-ink: #111827;
+  --aj-ink-secondary: #374151;
+  --aj-muted: #6b7280;
+  --aj-border: #e5e7eb;
+  --aj-border-strong: #111827;
+  --aj-bg: #ffffff;
+  --aj-surface: #f9fafb;
+  --font-editorial: 'Georgia', 'Merriweather', 'Times New Roman', serif;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Progress Track */
+/* =========================================
+   1. LAYOUT & READING PROGRESS BAR
+   ========================================= */
+.readerContainer {
+  background-color: var(--aj-bg);
+  color: var(--aj-ink);
+  font-family: var(--font-ui);
+  min-height: 100vh;
+  position: relative;
+  padding-bottom: 4rem;
+}
+
 .progressBarTrack {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 3px;
-  background-color: transparent;
+  height: 4px;
+  background-color: rgba(229, 231, 235, 0.6);
   z-index: 1000;
 }
 
 .progressBar {
   height: 100%;
-  background-color: #fa0000; /* Al Jazeera signature red accent */
-  transition: width 0.1s ease-out;
+  background: linear-gradient(90deg, var(--aj-amber) 0%, #ffb703 100%);
+  transition: width 0.12s ease-out;
 }
 
-/* Navigation & Action Bar */
+/* =========================================
+   2. STICKY TOP NAVIGATION & TOOLBAR
+   ========================================= */
 .topNav {
   position: sticky;
-  top: 0;
-  background-color: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid #e2e8f0;
+  top: 4px; /* sits cleanly below the progress bar */
   z-index: 900;
-  padding: 0.6rem 1rem;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--aj-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .navInner {
-  max-width: 900px;
+  max-width: 1040px;
   margin: 0 auto;
+  padding: 0.75rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 }
 
 .backLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: #0f172a;
+  gap: 0.5rem;
   text-decoration: none;
-  letter-spacing: 0.05em;
-  transition: color 0.2s ease;
+  color: var(--aj-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--aj-amber);
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .backLink:hover {
-  color: #fa0000;
+  color: var(--aj-amber-hover);
+  background-color: var(--aj-surface);
 }
 
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
+/* Font Size Controls */
 .fontControls {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
-  background-color: #f1f5f9;
+  background-color: var(--aj-surface);
+  border: 1px solid var(--aj-border);
   border-radius: 4px;
-  padding: 0.2rem 0.4rem;
+  padding: 0.15rem;
 }
 
 .fontBtn {
-  background: none;
-  border: none;
-  color: #0f172a;
-  cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  padding: 0.2rem;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--aj-ink);
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
   border-radius: 3px;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .fontBtn:hover:not(:disabled) {
-  background-color: #e2e8f0;
+  background-color: #e5e7eb;
+  color: #000000;
 }
 
 .fontBtn:disabled {
-  opacity: 0.3;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
 .controlSign {
-  font-weight: 700;
   font-size: 0.7rem;
+  font-weight: 800;
+  margin-left: 1px;
 }
 
 .fontSizeIndicator {
   font-size: 0.75rem;
-  font-weight: 700;
-  color: #475569;
-  min-width: 28px;
+  font-weight: 600;
+  color: var(--aj-muted);
+  padding: 0 0.45rem;
+  min-width: 2.6rem;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .divider {
   width: 1px;
-  height: 18px;
-  background-color: #cbd5e1;
+  height: 20px;
+  background-color: var(--aj-border);
+  margin: 0 0.25rem;
 }
 
+/* Action Icon Buttons */
 .iconBtn {
-  background: none;
-  border: none;
-  color: #475569;
-  cursor: pointer;
-  padding: 0.4rem;
-  border-radius: 4px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  transition: background 0.2s ease, color 0.2s ease;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background-color: var(--aj-bg);
+  border: 1px solid var(--aj-border);
+  border-radius: 4px;
+  color: var(--aj-ink-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .iconBtn:hover {
-  background-color: #f1f5f9;
-  color: #0f172a;
+  border-color: var(--aj-ink);
+  color: var(--aj-ink);
+  background-color: var(--aj-surface);
 }
 
 .successCheck {
-  color: #16a34a;
+  color: #059669;
 }
 
 /* Export Dropdown */
 .dropdown {
   position: relative;
+  display: inline-block;
 }
 
 .dropbtn {
-  background-color: #0f172a;
-  color: #ffffff;
-  border: none;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.4rem 0.75rem;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.45rem;
+  background-color: var(--aj-ink);
+  color: #ffffff;
+  border: 1px solid var(--aj-ink);
+  border-radius: 4px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .dropbtn:hover {
-  background-color: #1e293b;
+  background-color: #1f2937;
 }
 
 .dropdownContent {
   display: none;
   position: absolute;
   right: 0;
-  top: 100%;
-  margin-top: 0.3rem;
+  top: calc(100% + 4px);
+  min-width: 185px;
   background-color: #ffffff;
-  min-width: 160px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
+  border: 1px solid var(--aj-border);
+  border-top: 3px solid var(--aj-amber);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+  border-radius: 0 0 4px 4px;
+  z-index: 950;
   overflow: hidden;
-  z-index: 1000;
 }
 
-.dropdown:hover .dropdownContent {
+.dropdown:hover .dropdownContent,
+.dropdown:focus-within .dropdownContent {
   display: block;
 }
 
 .dropdownContent button {
   width: 100%;
-  padding: 0.6rem 0.8rem;
-  background: none;
-  border: none;
-  text-align: left;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #334155;
-  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #f3f4f6;
+  color: var(--aj-ink);
+  font-size: 0.83rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, padding-left 0.15s ease;
+}
+
+.dropdownContent button:last-child {
+  border-bottom: none;
 }
 
 .dropdownContent button:hover {
-  background-color: #f8fafc;
-  color: #fa0000;
+  background-color: var(--aj-amber-soft);
+  color: #000000;
+  padding-left: 1.2rem;
 }
 
-/* Toast */
+/* =========================================
+   3. TOAST NOTIFICATION
+   ========================================= */
 .toastNotification {
   position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
-  background-color: #0f172a;
-  color: #ffffff;
-  padding: 0.75rem 1.25rem;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  display: flex;
+  bottom: 2rem;
+  right: 2rem;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  background-color: var(--aj-ink);
+  color: #ffffff;
+  border-left: 4px solid var(--aj-amber);
+  padding: 0.85rem 1.25rem;
+  border-radius: 4px;
+  font-size: 0.88rem;
+  font-weight: 600;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  z-index: 1000;
+  z-index: 1100;
+  animation: slideUpFade 0.25s ease-out;
 }
 
-/* Main Article Container */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   4. ARTICLE CONTAINER & EDITORIAL HEADER
+   ========================================= */
 .sermonArticle {
-  max-width: 800px;
-  margin: 2rem auto 0 auto;
-  padding: 0 1.25rem;
+  width: 96%;
+  margin: 0 auto;
+  padding: 2.75rem 1.25rem 3.5rem;
 }
 
 .sermonHeader {
-  border-bottom: 1px solid #0f172a;
-  padding-bottom: 1.25rem;
-  margin-bottom: 2rem;
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid var(--aj-border);
+  padding-bottom: 1.75rem;
 }
 
 .kickerBar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
 }
 
+/* Al Jazeera signature orange vertical bar + bold uppercase kicker */
 .categoryBadge {
-  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #fa0000;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--aj-ink);
+  border-left: 4px solid var(--aj-amber);
+  padding-left: 0.6rem;
+  line-height: 1.1;
 }
 
 .liveTag {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.65rem;
+  gap: 0.35rem;
+  background-color: var(--aj-red);
+  color: #ffffff;
+  font-size: 0.7rem;
   font-weight: 800;
-  background-color: #fef2f2;
-  color: #dc2626;
-  padding: 0.15rem 0.4rem;
-  border-radius: 3px;
-  border: 1px solid #fecaca;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.55rem;
+  border-radius: 2px;
+}
+
+.liveIcon {
+  animation: pulseLive 1.8s infinite ease-in-out;
+}
+
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 .sermonTitle {
-  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
-  font-size: 2.5rem;
+  font-family: var(--font-ui);
+  font-size: clamp(2rem, 4.2vw, 2.85rem);
   font-weight: 800;
-  line-height: 1.15;
-  color: #0f172a;
-  letter-spacing: -0.02em;
-  margin: 0 0 1rem 0;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  color: var(--aj-ink);
+  margin: 0 0 1.25rem 0;
 }
 
 .metaData {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  font-size: 0.825rem;
-  color: #64748b;
+  align-items: center;
+  gap: 0.65rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--aj-muted);
 }
 
 .metaItem {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
+}
+
+.metaItem strong {
+  color: var(--aj-ink);
+  font-weight: 700;
 }
 
 .metaIcon {
-  color: #94a3b8;
+  color: var(--aj-amber);
 }
 
 .metaDivider {
-  color: #cbd5e1;
+  color: #d1d5db;
+  user-select: none;
 }
 
-/* Media Containers */
+/* =========================================
+   5. MEDIA EMBEDS (VIDEO & HERO FIGURE)
+   ========================================= */
 .videoWrapper {
   position: relative;
-  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+  width: 100%;
+  padding-bottom: 54.05%; /* 1.85:1 aspect ratio */
   height: 0;
-  overflow: hidden;
-  border-radius: 6px;
-  background-color: #000000;
   margin-bottom: 2.5rem;
+  background-color: #111; /* Dark grey instead of pure black */
+  border-bottom: 4px solid var(--aj-amber);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05); /* Softer shadow */
 }
 
 .videoWrapper iframe {
@@ -311,186 +409,344 @@
 
 .heroImageWrapper {
   margin: 0 0 2.5rem 0;
+  background-color: var(--aj-surface);
+  border-bottom: 3px solid var(--aj-amber);
 }
 
 .heroImage {
+  display: block;
   width: 100%;
-  height: auto;
   max-height: 480px;
   object-fit: cover;
-  border-radius: 6px;
-  display: block;
 }
 
 .imageCaption {
-  font-size: 0.75rem;
-  color: #64748b;
-  margin-top: 0.5rem;
-  font-style: italic;
-  border-left: 2px solid #fa0000;
-  padding-left: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.82rem;
+  color: var(--aj-muted);
+  border-left: 3px solid var(--aj-border);
+  background-color: var(--aj-surface);
+  line-height: 1.45;
 }
 
-/* Markdown Reading Body */
+/* =========================================
+   6. SERMON BODY & MARKDOWN TYPOGRAPHY
+   ========================================= */
 .sermonBody {
-  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
-  line-height: 1.75;
-  color: #1e293b;
+  font-family: var(--font-editorial);
+  color: #1f2937;
+  line-height: 1.78;
+  word-wrap: break-word;
+  transition: font-size 0.15s ease;
+}
+
+/* Editorial Drop Cap on First Paragraph */
+.sermonBody > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-ui);
+  font-size: 3.4em;
+  font-weight: 800;
+  line-height: 0.85;
+  padding-right: 0.65rem;
+  padding-top: 0.1rem;
+  color: var(--aj-ink);
+  border-bottom: 3px solid var(--aj-amber);
+  margin-right: 0.15rem;
 }
 
 .sermonBody p {
-  margin-bottom: 1.5rem;
-}
-
-.sermonBody strong {
-  font-weight: 900;
-  color: #000000;
-}
-
-.sermonBody em {
-  font-style: italic;
-  color: #334155;
-}
-
-.sermonBody h2, 
-.sermonBody h3 {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-weight: 800;
-  color: #0f172a;
-  margin: 2rem 0 1rem 0;
-  letter-spacing: -0.01em;
+  margin: 0 0 1.55em 0;
 }
 
 .sermonBody h2 {
-  font-size: 1.6em;
-  border-bottom: 2px solid #f1f5f9;
-  padding-bottom: 0.4rem;
+  font-family: var(--font-ui);
+  font-size: 1.35em;
+  font-weight: 800;
+  color: var(--aj-ink);
+  margin: 2.2em 0 0.8em;
+  padding-left: 0.85rem;
+  border-left: 4px solid var(--aj-amber);
+  line-height: 1.3;
 }
 
 .sermonBody h3 {
-  font-size: 1.3em;
+  font-family: var(--font-ui);
+  font-size: 1.15em;
+  font-weight: 700;
+  color: var(--aj-ink);
+  margin: 1.8em 0 0.6em;
 }
 
+/* Scripture / Pull Quote Styling */
 .sermonBody blockquote {
-  border-left: 4px solid #fa0000;
-  margin: 1.5rem 0;
-  padding: 0.5rem 0 0.5rem 1.25rem;
+  margin: 2em 0;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--aj-surface);
+  border-left: 4px solid var(--aj-amber);
   font-style: italic;
-  background-color: #f8fafc;
-  color: #334155;
+  color: var(--aj-ink);
+  font-size: 1.05em;
 }
 
-/* Footer Signoff */
+.sermonBody blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.sermonBody ul,
+.sermonBody ol {
+  margin: 0 0 1.6em 0;
+  padding-left: 1.6rem;
+}
+
+.sermonBody li {
+  margin-bottom: 0.65em;
+}
+
+.sermonBody li::marker {
+  color: var(--aj-amber);
+  font-weight: bold;
+}
+
+.sermonBody strong {
+  color: #000000;
+  font-weight: 700;
+}
+
+.sermonBody a {
+  color: var(--aj-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--aj-amber);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: background-color 0.15s ease;
+}
+
+.sermonBody a:hover {
+  background-color: var(--aj-amber-soft);
+}
+
+.sermonBody hr {
+  border: 0;
+  height: 1px;
+  background-color: var(--aj-border);
+  margin: 2.5rem 0;
+}
+
+/* GFM Tables inside transcripts */
+.sermonBody table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-family: var(--font-ui);
+  font-size: 0.85em;
+}
+
+.sermonBody th,
+.sermonBody td {
+  border: 1px solid var(--aj-border);
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.sermonBody th {
+  background-color: var(--aj-ink);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.sermonBody tr:nth-child(even) {
+  background-color: var(--aj-surface);
+}
+
+/* =========================================
+   7. ARTICLE FOOTER & END-OF-DISPATCH STAMP
+   ========================================= */
 .articleFooter {
   margin-top: 3.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 2px solid var(--aj-ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .endStamp {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #64748b;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aj-ink);
 }
 
 .squareMarker {
-  color: #fa0000;
+  color: var(--aj-amber);
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .scrollTop {
-  background: none;
-  border: 1px solid #cbd5e1;
-  padding: 0.4rem 0.8rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #0f172a;
-  cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  transition: background 0.2s ease;
+  gap: 0.4rem;
+  background-color: var(--aj-surface);
+  border: 1px solid var(--aj-border);
+  color: var(--aj-ink);
+  padding: 0.5rem 0.9rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .scrollTop:hover {
-  background-color: #f1f5f9;
+  background-color: var(--aj-ink);
+  color: #ffffff;
+  border-color: var(--aj-ink);
 }
 
-/* Loaders & Errors */
-.loadingContainer {
+/* =========================================
+   8. LOADING & ERROR STATES
+   ========================================= */
+.loadingContainer,
+.statusError {
   min-height: 70vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  padding: 2rem;
 }
 
 .loader {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
 
 .accentIcon {
-  color: #fa0000;
-  margin-bottom: 0.5rem;
-  animation: pulse 1.5s infinite;
+  color: var(--aj-amber);
+  animation: spinPulse 2s infinite linear;
+}
+
+@keyframes spinPulse {
+  0% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.15) rotate(180deg); }
+  100% { transform: scale(1) rotate(360deg); }
 }
 
 .loadingText {
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  color: #64748b;
+  letter-spacing: 0.14em;
+  color: var(--aj-ink);
 }
 
-.statusError {
-  max-width: 500px;
-  margin: 5rem auto;
-  padding: 2rem;
-  text-align: center;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-  color: #991b1b;
+.statusError h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--aj-ink);
+  border-left: 4px solid var(--aj-red);
+  padding-left: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.statusError p {
+  color: var(--aj-muted);
+  margin-bottom: 1.5rem;
 }
 
 .errorBackBtn {
   display: inline-block;
-  margin-top: 1rem;
-  padding: 0.5rem 1rem;
-  background-color: #991b1b;
+  background-color: var(--aj-ink);
   color: #ffffff;
   text-decoration: none;
-  font-weight: 700;
+  padding: 0.65rem 1.25rem;
   font-size: 0.85rem;
-  border-radius: 4px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 3px solid var(--aj-amber);
+  transition: background-color 0.2s ease;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.95); }
+.errorBackBtn:hover {
+  background-color: #1f2937;
 }
 
-/* Mobile Responsiveness */
+/* =========================================
+   9. RESPONSIVE & PRINT STYLES
+   ========================================= */
 @media (max-width: 640px) {
-  .sermonTitle {
-    font-size: 1.85rem;
+  .backLabel,
+  .btnText {
+    display: none;
   }
 
-  .btnText, .backLabel {
+  .navInner {
+    padding: 0.6rem 0.9rem;
+  }
+
+  .sermonArticle {
+    padding: 1.75rem 1rem 2.5rem;
+  }
+
+  .metaDivider {
     display: none;
   }
 
   .metaData {
-    font-size: 0.75rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .toastNotification {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .progressBarTrack,
+  .topNav,
+  .videoWrapper,
+  .scrollTop,
+  .toastNotification {
+    display: none !important;
+  }
+
+  .readerContainer {
+    padding: 0;
   }
 
   .sermonArticle {
-    padding: 0 1rem;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .sermonBody {
+    font-size: 12pt !important;
+    line-height: 1.6;
+    color: #000000;
+  }
+}
+
+@media (min-width: 900px) {
+  .sermonArticle {
+    width: 73%;
+    margin: 0;
+    margin-left: 2%;
   }
 }

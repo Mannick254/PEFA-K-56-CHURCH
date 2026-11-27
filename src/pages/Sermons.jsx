@@ -3,10 +3,19 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Search, Calendar, User, PlayCircle, BookOpen, ArrowRight, Video, Flame, TrendingUp } from 'lucide-react';
+import { Search, Calendar, User, PlayCircle, BookOpen, ArrowRight, Video, Flame, TrendingUp, Clock, Globe } from 'lucide-react';
 import styles from '../styles/Sermons.module.css';
 import JesusLessons from '../components/JesusLessons';
 import Seo from '../components/Seo';
+
+// Helper function to convert a title to a URL-friendly slug
+const toSlug = (title) => {
+  if (!title) return '';
+  return title
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, '');
+};
 
 const Sermons = () => {
   const [sermons, setSermons] = useState([]);
@@ -41,41 +50,41 @@ const Sermons = () => {
     );
   }, [sermons, searchTerm]);
 
-  // Breakdown for CNN Layout when not searching
   const isSearching = searchTerm.trim().length > 0;
-  const leadSermon = !isSearching && filteredSermons.length > 0 ? filteredSermons[0] : null;
-  const sideSermons = !isSearching && filteredSermons.length > 1 ? filteredSermons.slice(1, 4) : [];
-  const mainGridSermons = !isSearching ? filteredSermons.slice(4) : filteredSermons;
+  const featuredSermon = !isSearching && filteredSermons.length > 0 ? filteredSermons[0] : null;
+  const relatedSermons = !isSearching && filteredSermons.length > 1 ? filteredSermons.slice(1, 9) : [];
+  const mainSermons = !isSearching ? filteredSermons.slice(9) : filteredSermons;
 
   if (loading) return (
     <div className={styles.loaderContainer}>
       <div className={styles.spinner}></div>
-      <p>Loading Sermon Network...</p>
+      <p>Loading Sermons...</p>
     </div>
   );
 
   return (
     <div className={styles.container}>
       <Seo 
-        title="Sermon Library | PEFA Kawangware 56" 
-        description="Watch and read life-changing sermons in a modern news layout."
+        title="Sermons | PEFA Kawangware 56" 
+        description="Watch and read sermons from PEFA Kawangware 56."
         url="/sermons"
         type="website"
       />
       
-      {/* Header */}
+      
+
       <header className={styles.header}>
         <div className={styles.headerContent}>
           <div className={styles.brandBadge}>
-            <span className={styles.liveDot}></span> PEFA K56 STYLE
+            <Globe size={13} /> PEFA K56
           </div>
-          <h1 className={styles.pageTitle}>Sermon <span>Network</span></h1>
-          <p className={styles.subtitle}>Equipping the saints through the power of the Word.</p>
+          <h1 className={styles.pageTitle}>Sermons</h1>
+          <p className={styles.subtitle}>Find sermons by title, preacher, or topic.</p>
           <div className={styles.searchWrapper}>
             <Search className={styles.searchIcon} size={18} />
             <input
               type="text"
-              placeholder="Search headlines, topics, or preachers..."
+              placeholder="Search sermons..."
               className={styles.searchInput}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -84,31 +93,29 @@ const Sermons = () => {
         </div>
       </header>
 
-      {/* LEAD FEATURE STORY (BIG CARD) */}
-      {leadSermon && (
+      {featuredSermon && (
         <section className={styles.leadSection}>
-          <BigFeatureCard 
-            sermon={leadSermon} 
-            isPlaying={playingId === leadSermon.id}
-            onPlay={() => setPlayingId(leadSermon.id)}
+          <LeadCard 
+            sermon={featuredSermon} 
+            isPlaying={playingId === featuredSermon.id}
+            onPlay={() => setPlayingId(featuredSermon.id)}
           />
         </section>
       )}
 
-      {/* MAIN LAYOUT WITH SIDEBAR */}
       <div className={styles.mainLayout}>
-        {/* Left / Center Grid */}
+        {/* Main Grid */}
         <div className={styles.gridSection}>
-          {!isSearching && mainGridSermons.length > 0 && (
+          {!isSearching && mainSermons.length > 0 && (
             <div className={styles.sectionHeader}>
               <Flame size={18} className={styles.sectionIcon} />
-              <h2>MORE HEADLINES</h2>
+              <h2>LATEST SERMONS</h2>
             </div>
           )}
 
           <main className={styles.sermonsGrid}>
-            {mainGridSermons.map((sermon) => (
-              <SermonCard 
+            {mainSermons.map((sermon) => (
+              <WireCard 
                 key={sermon.id} 
                 sermon={sermon} 
                 isPlaying={playingId === sermon.id}
@@ -118,16 +125,15 @@ const Sermons = () => {
           </main>
         </div>
 
-        {/* CNN Right Sidebar Bulletins */}
-        {!isSearching && sideSermons.length > 0 && (
+        {!isSearching && relatedSermons.length > 0 && (
           <aside className={styles.sidebar}>
             <div className={styles.sidebarHeader}>
               <TrendingUp size={18} className={styles.sidebarIcon} />
-              <h3>QUICK BULLETINS</h3>
+              <h3>Related Sermons</h3>
             </div>
             <div className={styles.sideCardsContainer}>
-              {sideSermons.map((sermon) => (
-                <SideSermonCard 
+              {relatedSermons.map((sermon) => (
+                <OpinionCard 
                   key={sermon.id} 
                   sermon={sermon}
                   isPlaying={playingId === sermon.id}
@@ -142,8 +148,8 @@ const Sermons = () => {
       {filteredSermons.length === 0 && (
         <div className={styles.emptyState}>
           <BookOpen size={48} />
-          <p>No sermon features found matching "{searchTerm}"</p>
-          <button onClick={() => setSearchTerm('')} className={styles.resetBtn}>Clear Search</button>
+          <p>No sermons found matching "{searchTerm}"</p>
+          <button onClick={() => setSearchTerm('')} className={styles.resetBtn}>Clear Filter</button>
         </div>
       )}
       
@@ -152,10 +158,7 @@ const Sermons = () => {
   );
 };
 
-/* ==========================================================================
-   1. BIG FEATURE CARD (Lead Headline)
-   ========================================================================== */
-const BigFeatureCard = ({ sermon, isPlaying, onPlay }) => {
+const LeadCard = ({ sermon, isPlaying, onPlay }) => {
   const videoId = getYoutubeId(sermon.video_url);
   const videoThumbnail = videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null;
   const imageToDisplay = sermon.image_url || videoThumbnail;
@@ -164,8 +167,8 @@ const BigFeatureCard = ({ sermon, isPlaying, onPlay }) => {
   return (
     <article className={styles.bigCard}>
       <div className={styles.bigMediaContainer}>
-        <div className={`${styles.cnnTag} ${styles.leadTag}`}>
-          {videoId ? <><Video size={13} /> FEATURED BROADCAST</> : <><BookOpen size={13} /> TOP STORY</>}
+        <div className={`${styles.wireTag} ${styles.leadTag}`}>
+          {videoId ? <><Video size={13} /> FEATURED SERMON</> : <><BookOpen size={13} /> ARTICLE</>}
         </div>
 
         {isPlaying && videoId ? (
@@ -177,10 +180,7 @@ const BigFeatureCard = ({ sermon, isPlaying, onPlay }) => {
             title={sermon.title}
           ></iframe>
         ) : (
-          <div 
-            className={styles.thumbnailWrapper}
-            onClick={videoId ? onPlay : undefined}
-          >
+          <div className={styles.thumbnailWrapper} onClick={videoId ? onPlay : undefined}>
             <img 
               src={imageToDisplay || '/placeholder-sermon.jpg'} 
               alt={sermon.title} 
@@ -191,7 +191,7 @@ const BigFeatureCard = ({ sermon, isPlaying, onPlay }) => {
               {videoId && (
                 <div className={styles.bigPlayButton}>
                   <PlayCircle size={64} strokeWidth={1.5} />
-                  <span>WATCH SPECIAL REPORT</span>
+                  <span>WATCH NOW</span>
                 </div>
               )}
             </div>
@@ -209,23 +209,23 @@ const BigFeatureCard = ({ sermon, isPlaying, onPlay }) => {
           </span>
         </div>
 
-        <Link to={`/sermons/${sermon.id}`} className={styles.headlineLink}>
+        <Link to={`/sermons/${toSlug(sermon.title)}`} className={styles.headlineLink}>
           <h1 className={styles.bigHeadline}>{sermon.title}</h1>
         </Link>
         
         <div className={styles.bigExcerpt}>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {content.length > 220 ? `${content.substring(0, 220)}...` : content}
+            {content.length > 240 ? `${content.substring(0, 240)}...` : content}
           </ReactMarkdown>
         </div>
 
         <div className={styles.bigCardFooter}>
-          <Link to={`/sermons/${sermon.id}`} className={styles.readStoryLink}>
-            READ FULL SERMON NOTES <ArrowRight size={16} />
+          <Link to={`/sermons/${toSlug(sermon.title)}`} className={styles.readStoryLink}>
+            READ MORE <ArrowRight size={16} />
           </Link>
           {videoId && !isPlaying && (
             <button onClick={onPlay} className={styles.cnnWatchBtn}>
-              <PlayCircle size={16} /> Play Video
+              <PlayCircle size={16} /> Watch
             </button>
           )}
         </div>
@@ -234,25 +234,22 @@ const BigFeatureCard = ({ sermon, isPlaying, onPlay }) => {
   );
 };
 
-/* ==========================================================================
-   2. STANDARD CARD (Main Grid)
-   ========================================================================== */
-const SermonCard = ({ sermon, isPlaying, onPlay }) => {
+const WireCard = ({ sermon, isPlaying, onPlay }) => {
   const videoId = getYoutubeId(sermon.video_url);
   const videoThumbnail = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : null;
   const imageToDisplay = sermon.image_url || videoThumbnail;
   const content = sermon.content || '';
 
   return (
-    <article className={styles.cnnCard}>
+    <article className={styles.wireCard}>
       <div className={styles.mediaContainer}>
-        <div className={styles.cnnTag}>
-          {videoId ? <><Video size={11} /> WATCH</> : <><BookOpen size={11} /> READ</>}
+        <div className={styles.wireTag}>
+          {videoId ? <><Video size={11} /> VIDEO</> : <><BookOpen size={11} /> ARTICLE</>}
         </div>
 
         {isPlaying && videoId ? (
           <iframe
-            className={styles.videoPlayer}
+            className={styles.thumbnail}
             src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -260,7 +257,7 @@ const SermonCard = ({ sermon, isPlaying, onPlay }) => {
           ></iframe>
         ) : (
           <div className={styles.thumbnailWrapper} onClick={videoId ? onPlay : undefined}>
-            <img src={imageToDisplay || '/placeholder-sermon.jpg'} alt={sermon.title} className={styles.thumbnail} style={{ aspectRatio: '16 / 9', objectFit: 'cover' }} />
+            <img src={imageToDisplay || '/placeholder-sermon.jpg'} alt={sermon.title} className={styles.thumbnail} />
             <div className={styles.mediaOverlay}>
               {videoId && <PlayCircle size={44} className={styles.playIcon} />}
             </div>
@@ -278,19 +275,19 @@ const SermonCard = ({ sermon, isPlaying, onPlay }) => {
           </span>
         </div>
 
-        <Link to={`/sermons/${sermon.id}`} className={styles.headlineLink}>
+        <Link to={`/sermons/${toSlug(sermon.title)}`} className={styles.headlineLink}>
           <h2 className={styles.headline}>{sermon.title}</h2>
         </Link>
         
         <div className={styles.excerpt}>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {content.length > 110 ? `${content.substring(0, 110)}...` : content}
+            {content.length > 120 ? `${content.substring(0, 120)}...` : content}
           </ReactMarkdown>
         </div>
 
         <div className={styles.cardFooter}>
-          <Link to={`/sermons/${sermon.id}`} className={styles.readStoryLink}>
-            FULL STORY <ArrowRight size={14} />
+          <Link to={`/sermons/${toSlug(sermon.title)}`} className={styles.readStoryLink}>
+            Read <ArrowRight size={14} />
           </Link>
           {videoId && !isPlaying && (
             <button onClick={onPlay} className={styles.cnnWatchBtn}>
@@ -303,10 +300,7 @@ const SermonCard = ({ sermon, isPlaying, onPlay }) => {
   );
 };
 
-/* ==========================================================================
-   3. SIDEBAR COMPACT CARD (Right Bulletins)
-   ========================================================================== */
-const SideSermonCard = ({ sermon, isPlaying, onPlay }) => {
+const OpinionCard = ({ sermon, isPlaying, onPlay }) => {
   const videoId = getYoutubeId(sermon.video_url);
   const videoThumbnail = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : null;
   const imageToDisplay = sermon.image_url || videoThumbnail;
@@ -315,21 +309,21 @@ const SideSermonCard = ({ sermon, isPlaying, onPlay }) => {
     <div className={styles.sideCard}>
       {imageToDisplay && (
         <div className={styles.sideMediaWrapper} onClick={videoId ? onPlay : undefined}>
-          <img src={imageToDisplay} alt={sermon.title} className={styles.sideThumbnail} style={{ aspectRatio: '16 / 9', objectFit: 'cover' }} />
+          <img src={imageToDisplay} alt={sermon.title} className={styles.sideThumbnail} style={{ aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: '50%' }} />
           {videoId && (
             <div className={styles.sidePlayOverlay}>
-              <PlayCircle size={24} />
+              <PlayCircle size={20} />
             </div>
           )}
         </div>
       )}
       <div className={styles.sideContent}>
-        <span className={styles.sidePreacher}>{sermon.preacher}</span>
-        <Link to={`/sermons/${sermon.id}`} className={styles.sideHeadlineLink}>
+        <span className={styles.sidePreacher}><User size={11} /> {sermon.preacher}</span>
+        <Link to={`/sermons/${toSlug(sermon.title)}`} className={styles.sideHeadlineLink}>
           <h4 className={styles.sideHeadline}>{sermon.title}</h4>
         </Link>
         <span className={styles.sideDate}>
-          {new Date(sermon.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+          <Clock size={11} /> {new Date(sermon.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
         </span>
       </div>
     </div>

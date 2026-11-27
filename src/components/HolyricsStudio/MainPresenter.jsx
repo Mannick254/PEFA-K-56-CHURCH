@@ -9,6 +9,7 @@ const DEFAULT_PRESET = {
   title: '',
   content: '',
   nextContent: '',
+  type: 'song',
   isBlackout: false,
   isClearText: false,
   isFitText: false,
@@ -102,6 +103,13 @@ export default function MainPresenter() {
 
   const transitionClass = getTransitionClass();
   const isVisible = !liveData.isClearText && liveData.content;
+  
+  const displayText = isVisible
+    ? liveData.type === 'bible'
+      ? liveData.content
+      : liveData.content.toUpperCase()
+    : '';
+
 
   if (liveData.isBlackout) {
     return (
@@ -122,7 +130,7 @@ export default function MainPresenter() {
         >
           <div ref={nodeRef}>
             <h1 style={textStyle}>
-              {isVisible ? liveData.content.toUpperCase() : ''}
+              {displayText}
             </h1>
           </div>
         </CSSTransition>

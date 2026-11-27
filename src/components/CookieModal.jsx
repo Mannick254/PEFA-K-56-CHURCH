@@ -14,9 +14,8 @@ const CookieModal = () => {
   const [preferences, setPreferences] = useState(DEFAULT_CATEGORIES);
 
   useEffect(() => {
-    // Check saved consent status on mount
     const savedConsent = localStorage.getItem('cookieConsent');
-    
+
     if (!savedConsent) {
       setShowModal(true);
     } else {
@@ -26,14 +25,17 @@ const CookieModal = () => {
           setPreferences((prev) => ({ ...prev, ...parsed }));
         }
       } catch (e) {
-        // Fallback for legacy string values like 'true'/'false'
         if (savedConsent === 'false') {
-          setPreferences({ ...DEFAULT_CATEGORIES, analytics: false, marketing: false, preferences: false });
+          setPreferences({
+            ...DEFAULT_CATEGORIES,
+            analytics: false,
+            marketing: false,
+            preferences: false,
+          });
         }
       }
     }
 
-    // Custom Event Listener allowing footers/settings pages to re-open the modal
     const handleReopen = () => {
       setShowModal(true);
       setShowDetails(true);
@@ -50,7 +52,6 @@ const CookieModal = () => {
     setShowModal(false);
     setShowDetails(false);
 
-    // Dispatch custom event so analytics/trackers can initialize/disable dynamically
     window.dispatchEvent(
       new CustomEvent('cookieConsentUpdated', { detail: consentData })
     );
@@ -79,7 +80,7 @@ const CookieModal = () => {
   };
 
   const handleToggleCategory = (category) => {
-    if (category === 'necessary') return; // Cannot toggle necessary cookies
+    if (category === 'necessary') return;
     setPreferences((prev) => ({
       ...prev,
       [category]: !prev[category],
@@ -99,42 +100,49 @@ const CookieModal = () => {
       aria-describedby="cookie-modal-description"
     >
       <div className={styles.card}>
+        {/* Top Editorial Kicker Bar */}
+        <div className={styles.kickerBar}>
+          <span className={styles.kickerBadge}>PRIVACY NOTICE</span>
+          <span className={styles.kickerSub}>DATA &amp; COOKIE GOVERNANCE</span>
+        </div>
+
         {/* Header Section */}
         <div className={styles.header}>
-          <div className={styles.iconBadge}>
+          <div className={styles.iconBadge} aria-hidden="true">
             <svg
-              width="24"
-              height="24"
+              width="20"
+              height="20"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              strokeWidth="2.2"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
             >
-              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
-              <path d="M8.5 8.5v.01" />
-              <path d="M16 15.5v.01" />
-              <path d="M12 12v.01" />
-              <path d="M11 17v.01" />
-              <path d="M7 14v.01" />
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
           </div>
-          <div>
+          <div className={styles.headerText}>
             <h2 id="cookie-modal-title" className={styles.title}>
               We Value Your Privacy
             </h2>
             <p className={styles.subtitle}>
-              Customize your preferences or accept our default cookie settings.
+              Manage your consent settings or accept default editorial preferences.
             </p>
           </div>
         </div>
 
         {/* Description Body */}
         <p id="cookie-modal-description" className={styles.message}>
-          We use cookies to enhance your browsing experience, serve personalized ads or content, and analyze our traffic. By clicking "Accept All", you consent to our use of cookies.{' '}
-          <a href="/privacy" className={styles.link} target="_parent" rel="noopener noreferrer">
-            Privacy Policy
+          We use cookies to ensure core site delivery, measure readership analytics, and remember regional preferences. Selecting{' '}
+          <strong>Accept All</strong> enables all categories. Read our{' '}
+          <a
+            href="/privacy"
+            className={styles.link}
+            target="_parent"
+            rel="noopener noreferrer"
+          >
+            Privacy Policy &rarr;
           </a>
         </p>
 
@@ -144,12 +152,15 @@ const CookieModal = () => {
             {/* Necessary Cookies */}
             <div className={styles.categoryRow}>
               <div className={styles.categoryInfo}>
-                <span className={styles.categoryTitle}>Strictly Necessary</span>
+                <div className={styles.categoryHeader}>
+                  <span className={styles.categoryTitle}>Strictly Necessary</span>
+                  <span className={styles.requiredTag}>ALWAYS ACTIVE</span>
+                </div>
                 <span className={styles.categoryDesc}>
-                  Essential for the core functionality of the website. Cannot be disabled.
+                  Essential for security, navigation, and core site functionality.
                 </span>
               </div>
-              <label className={`${styles.switch} ${styles.disabled}`}>
+              <label className={`${styles.switch} ${styles.disabled}`} aria-label="Strictly Necessary Cookies">
                 <input type="checkbox" checked disabled readOnly />
                 <span className={styles.slider}></span>
               </label>
@@ -158,12 +169,12 @@ const CookieModal = () => {
             {/* Analytics Cookies */}
             <div className={styles.categoryRow}>
               <div className={styles.categoryInfo}>
-                <span className={styles.categoryTitle}>Analytics</span>
+                <span className={styles.categoryTitle}>Analytics &amp; Telemetry</span>
                 <span className={styles.categoryDesc}>
-                  Helps us understand how visitors interact with the site anonymously.
+                  Measures readership and page performance anonymously.
                 </span>
               </div>
-              <label className={styles.switch}>
+              <label className={styles.switch} aria-label="Analytics Cookies">
                 <input
                   type="checkbox"
                   checked={preferences.analytics}
@@ -176,12 +187,12 @@ const CookieModal = () => {
             {/* Marketing Cookies */}
             <div className={styles.categoryRow}>
               <div className={styles.categoryInfo}>
-                <span className={styles.categoryTitle}>Marketing</span>
+                <span className={styles.categoryTitle}>Outreach &amp; Media</span>
                 <span className={styles.categoryDesc}>
-                  Used to deliver relevant ads and track ad performance.
+                  Supports embedded broadcast media and campaign attribution.
                 </span>
               </div>
-              <label className={styles.switch}>
+              <label className={styles.switch} aria-label="Marketing Cookies">
                 <input
                   type="checkbox"
                   checked={preferences.marketing}
@@ -194,12 +205,12 @@ const CookieModal = () => {
             {/* Preferences Cookies */}
             <div className={styles.categoryRow}>
               <div className={styles.categoryInfo}>
-                <span className={styles.categoryTitle}>Preferences</span>
+                <span className={styles.categoryTitle}>Regional Preferences</span>
                 <span className={styles.categoryDesc}>
-                  Allows the website to remember choices like your language or region.
+                  Retains language, playback, and display configurations.
                 </span>
               </div>
-              <label className={styles.switch}>
+              <label className={styles.switch} aria-label="Preferences Cookies">
                 <input
                   type="checkbox"
                   checked={preferences.preferences}
@@ -215,13 +226,22 @@ const CookieModal = () => {
         <div className={styles.actions}>
           {!showDetails ? (
             <>
-              <button onClick={handleAcceptAll} className={`${styles.btn} ${styles.primaryBtn}`}>
+              <button
+                type="button"
+                onClick={handleAcceptAll}
+                className={`${styles.btn} ${styles.primaryBtn}`}
+              >
                 Accept All
               </button>
-              <button onClick={handleDeclineAll} className={`${styles.btn} ${styles.secondaryBtn}`}>
+              <button
+                type="button"
+                onClick={handleDeclineAll}
+                className={`${styles.btn} ${styles.secondaryBtn}`}
+              >
                 Reject Non-Essential
               </button>
               <button
+                type="button"
                 onClick={() => setShowDetails(true)}
                 className={`${styles.btn} ${styles.outlineBtn}`}
               >
@@ -230,12 +250,17 @@ const CookieModal = () => {
             </>
           ) : (
             <>
-              <button onClick={handleSavePreferences} className={`${styles.btn} ${styles.primaryBtn}`}>
+              <button
+                type="button"
+                onClick={handleSavePreferences}
+                className={`${styles.btn} ${styles.primaryBtn}`}
+              >
                 Save Preferences
               </button>
               <button
+                type="button"
                 onClick={() => setShowDetails(false)}
-                className={`${styles.btn} ${styles.secondaryBtn}`}
+                className={`${styles.btn} ${styles.outlineBtn}`}
               >
                 Back
               </button>
