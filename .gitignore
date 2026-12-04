@@ -21,3 +21,6 @@ yarn-error.log*
 
 # Other
 .DS_Store
+
+# Baileys
+baileys_auth_info/
