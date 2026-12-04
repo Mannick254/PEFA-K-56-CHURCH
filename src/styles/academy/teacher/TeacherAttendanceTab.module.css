@@ -1,0 +1,745 @@
+/* ==========================================================================
+   Container & Layout
+   ========================================================================== */
+   .container {
+    --att-bg: #ffffff;
+    --att-surface: #f8fafc;
+    --att-surface-hover: #f1f5f9;
+    --att-border: #e2e8f0;
+    --att-border-strong: #cbd5e1;
+    --att-text: #0f172a;
+    --att-text-muted: #64748b;
+    --att-primary: #2563eb;
+    --att-primary-hover: #1d4ed8;
+    --att-primary-soft: #eff6ff;
+  
+    --present-bg: #ecfdf5;
+    --present-border: #10b981;
+    --present-text: #047857;
+  
+    --absent-bg: #fef2f2;
+    --absent-border: #ef4444;
+    --absent-text: #b91c1c;
+  
+    --late-bg: #fffbeb;
+    --late-border: #f59e0b;
+    --late-text: #b45309;
+  
+    --excused-bg: #f0f9ff;
+    --excused-border: #0ea5e9;
+    --excused-text: #0369a1;
+  
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    background-color: var(--att-bg);
+    border: 1px solid var(--att-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+    color: var(--att-text);
+    box-sizing: border-box;
+  }
+  
+  .container *,
+  .container *::before,
+  .container *::after {
+    box-sizing: border-box;
+  }
+  
+  /* ==========================================================================
+     Top Controls Bar (Class, Date, Refresh)
+     ========================================================================== */
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+    align-items: end;
+    padding: 1.125rem;
+    background-color: var(--att-surface);
+    border: 1px solid var(--att-border);
+    border-radius: 10px;
+  }
+  
+  .controlGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  
+  .label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--att-text);
+    letter-spacing: 0.01em;
+  }
+  
+  .select,
+  .input {
+    width: 100%;
+    height: 42px;
+    padding: 0 0.875rem;
+    font-size: 0.9375rem;
+    font-family: inherit;
+    color: var(--att-text);
+    background-color: #ffffff;
+    border: 1px solid var(--att-border-strong);
+    border-radius: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  
+  .select:hover:not(:disabled),
+  .input:hover:not(:disabled) {
+    border-color: #94a3b8;
+  }
+  
+  .select:focus,
+  .input:focus {
+    outline: none;
+    border-color: var(--att-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  
+  .select:disabled,
+  .input:disabled {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+  
+  .lookupActions {
+    display: flex;
+    align-items: flex-end;
+  }
+  
+  .primaryLookupBtn {
+    width: 100%;
+    height: 42px;
+    padding: 0 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--att-primary);
+    background-color: var(--att-primary-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  
+  .primaryLookupBtn:hover:not(:disabled) {
+    background-color: #dbeafe;
+    border-color: #93c5fd;
+  }
+  
+  .primaryLookupBtn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  
+  .primaryLookupBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  
+  /* ==========================================================================
+     Feedback Banners
+     ========================================================================== */
+  .feedback {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    line-height: 1.45;
+  }
+  
+  .feedbackError {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+  }
+  
+  .feedbackSuccess {
+    background-color: #ecfdf5;
+    color: #065f46;
+    border-color: #a7f3d0;
+  }
+  
+  /* ==========================================================================
+     Summary Toolbar & Bulk Actions
+     ========================================================================== */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    background-color: var(--att-surface);
+    border: 1px solid var(--att-border);
+    border-radius: 10px;
+  }
+  
+  .summaryStats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.65rem;
+    font-size: 0.9rem;
+    color: var(--att-text-muted);
+  }
+  
+  .summaryStats > strong {
+    font-size: 0.975rem;
+    color: var(--att-text);
+  }
+  
+  .badgeSaved,
+  .badgeUnsaved {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+  }
+  
+  .badgeSaved {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+  }
+  
+  .badgeUnsaved {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+  
+  .statPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8125rem;
+    color: #334155;
+    background-color: #ffffff;
+    border: 1px solid var(--att-border);
+    border-radius: 6px;
+  }
+  
+  .statPill strong {
+    color: var(--att-text);
+    font-weight: 700;
+  }
+  
+  .actionGroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .actionButton {
+    height: 36px;
+    padding: 0 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #334155;
+    background-color: #ffffff;
+    border: 1px solid var(--att-border-strong);
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  
+  .actionButton:hover:not(:disabled) {
+    background-color: var(--att-surface-hover);
+    border-color: #94a3b8;
+    color: var(--att-text);
+  }
+  
+  .actionButton:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  }
+  
+  .actionButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* ==========================================================================
+     Student Search Bar
+     ========================================================================== */
+  .searchBar {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+  }
+  
+  .searchInput {
+    flex: 1;
+    height: 40px;
+    padding: 0 0.9rem;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--att-text);
+    background-color: #ffffff;
+    border: 1px solid var(--att-border-strong);
+    border-radius: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  
+  .searchInput::placeholder {
+    color: #94a3b8;
+  }
+  
+  .searchInput:focus {
+    outline: none;
+    border-color: var(--att-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  
+  .clearSearchBtn {
+    height: 40px;
+    padding: 0 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--att-text-muted);
+    background-color: var(--att-surface);
+    border: 1px solid var(--att-border-strong);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  
+  .clearSearchBtn:hover {
+    background-color: var(--att-surface-hover);
+    color: var(--att-text);
+  }
+  
+  /* ==========================================================================
+     Empty / Loading States
+     ========================================================================== */
+  .emptyState {
+    margin: 0;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--att-text-muted);
+    background-color: var(--att-surface);
+    border: 1px dashed var(--att-border-strong);
+    border-radius: 10px;
+  }
+  
+  /* ==========================================================================
+     Register Sheet Table View (Preserves columns across desktop & mobile)
+     ========================================================================== */
+  .tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--att-border);
+    border-radius: 12px;
+    background-color: #ffffff;
+  }
+  
+  .registerTable {
+    width: 100%;
+    min-width: 660px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+  
+  .registerTable thead {
+    background-color: var(--att-surface);
+    border-bottom: 1px solid var(--att-border);
+  }
+  
+  .registerTable th {
+    padding: 12px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    white-space: nowrap;
+  }
+  
+  .registerTable th:first-child,
+  .registerTable td:first-child {
+    width: 52px;
+    text-align: center;
+    color: var(--att-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  
+  .registerTable th:nth-child(2),
+  .registerTable td:nth-child(2) {
+    width: 135px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.84rem;
+    color: #475569;
+    white-space: nowrap;
+  }
+  
+  .registerTable tbody tr {
+    border-bottom: 1px solid var(--att-border);
+    transition: background-color 0.12s ease;
+  }
+  
+  .registerTable tbody tr:last-child {
+    border-bottom: none;
+  }
+  
+  .registerTable tbody tr:hover {
+    background-color: #f8fafc;
+  }
+  
+  .registerTable td {
+    padding: 12px 14px;
+    vertical-align: middle;
+  }
+  
+  .tableNameCell {
+    font-weight: 600;
+    color: var(--att-text);
+    min-width: 170px;
+  }
+  
+  .statusSelect {
+    min-width: 128px;
+    height: 36px;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--att-text);
+    background-color: #ffffff;
+    border: 1px solid var(--att-border-strong);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  
+  .statusSelect:focus {
+    outline: none;
+    border-color: var(--att-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  
+  /* Remarks Input (shared between table input and card textarea) */
+  .remarksInput {
+    width: 100%;
+    min-width: 160px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.875rem;
+    font-family: inherit;
+    color: var(--att-text);
+    background-color: #ffffff;
+    border: 1px solid var(--att-border-strong);
+    border-radius: 7px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  
+  input.remarksInput {
+    height: 36px;
+  }
+  
+  textarea.remarksInput {
+    min-height: 64px;
+    resize: vertical;
+    line-height: 1.4;
+  }
+  
+  .remarksInput::placeholder {
+    color: #94a3b8;
+  }
+  
+  .remarksInput:focus {
+    outline: none;
+    border-color: var(--att-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  
+  /* ==========================================================================
+     Marking Cards Grid View
+     ========================================================================== */
+  .rosterGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+  
+  .studentCard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.1rem;
+    background-color: #ffffff;
+    border: 1px solid var(--att-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  
+  .studentCard:hover {
+    border-color: var(--att-border-strong);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+  
+  .studentHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--att-border);
+  }
+  
+  .studentName {
+    font-size: 0.975rem;
+    font-weight: 700;
+    color: var(--att-text);
+    line-height: 1.3;
+  }
+  
+  .admissionNo {
+    flex-shrink: 0;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #475569;
+    background-color: var(--att-surface);
+    border: 1px solid var(--att-border);
+    border-radius: 6px;
+  }
+  
+  .statusSelector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.45rem;
+  }
+  
+  .statusButton {
+    height: 36px;
+    padding: 0 0.65rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #475569;
+    background-color: var(--att-surface);
+    border: 1px solid var(--att-border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  
+  .statusButton:hover {
+    background-color: var(--att-surface-hover);
+    border-color: var(--att-border-strong);
+  }
+  
+  .statusButton:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  }
+  
+  .present.selected {
+    background-color: var(--present-bg);
+    border-color: var(--present-border);
+    color: var(--present-text);
+    box-shadow: inset 0 0 0 1px var(--present-border);
+  }
+  
+  .absent.selected {
+    background-color: var(--absent-bg);
+    border-color: var(--absent-border);
+    color: var(--absent-text);
+    box-shadow: inset 0 0 0 1px var(--absent-border);
+  }
+  
+  .late.selected {
+    background-color: var(--late-bg);
+    border-color: var(--late-border);
+    color: var(--late-text);
+    box-shadow: inset 0 0 0 1px var(--late-border);
+  }
+  
+  .excused.selected {
+    background-color: var(--excused-bg);
+    border-color: var(--excused-border);
+    color: var(--excused-text);
+    box-shadow: inset 0 0 0 1px var(--excused-border);
+  }
+  
+  /* ==========================================================================
+     Footer & Save Button
+     ========================================================================== */
+  .footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    margin-top: 0.25rem;
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid var(--att-border);
+    border-radius: 0 0 12px 12px;
+  }
+  
+  .saveButton {
+    min-width: 170px;
+    height: 44px;
+    padding: 0 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #ffffff;
+    background-color: var(--att-primary);
+    border: none;
+    border-radius: 9px;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  }
+  
+  .saveButton:hover:not(:disabled) {
+    background-color: var(--att-primary-hover);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+  }
+  
+  .saveButton:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  
+  .saveButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  
+  /* ==========================================================================
+     Full-Width Mobile Adjustments (Keeps table columns intact with scroll)
+     ========================================================================== */
+  @media (max-width: 768px) {
+    .container {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0.5rem 0;
+      gap: 0.75rem;
+      border-left: none;
+      border-right: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  
+    .controls,
+    .toolbar,
+    .searchBar,
+    .emptyState,
+    .rosterGrid,
+    .footer {
+      width: 100%;
+      max-width: none;
+    }
+  
+    .controls {
+      grid-template-columns: 1fr;
+      padding: 0.75rem;
+      border-left: none;
+      border-right: none;
+      border-radius: 0;
+    }
+  
+    .toolbar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0.75rem;
+      border-left: none;
+      border-right: none;
+      border-radius: 0;
+    }
+  
+    .actionGroup {
+      justify-content: flex-start;
+    }
+  
+    .searchBar {
+      padding: 0 0.75rem;
+    }
+  
+    .tableWrapper {
+      width: 100%;
+      max-width: none;
+      border-left: none;
+      border-right: none;
+      border-radius: 0;
+    }
+  
+    .registerTable {
+      width: 100%;
+      min-width: 620px;
+      font-size: 0.84rem;
+    }
+  
+    .registerTable th,
+    .registerTable td {
+      padding: 0.55rem 0.6rem;
+    }
+  
+    .statusSelect {
+      min-width: 112px;
+      height: 34px;
+      font-size: 0.8125rem;
+    }
+  
+    .remarksInput {
+      min-width: 135px;
+      font-size: 0.8125rem;
+    }
+  
+    input.remarksInput {
+      height: 34px;
+    }
+  
+    .rosterGrid {
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      padding: 0 0.75rem;
+    }
+  
+    .studentCard {
+      width: 100%;
+      max-width: none;
+    }
+  
+    .footer {
+      padding: 0.75rem;
+      border-radius: 0;
+    }
+  
+    .saveButton {
+      width: 100%;
+      max-width: none;
+    }
+
+    .actionGroup, .clearSearchBtn {
+      display: none;
+    }
+  }

@@ -1,0 +1,154 @@
+/* src/styles/academy/teacher/TPortal.module.css */
+
+.teacherDashboard {
+    min-height: 100vh;
+    background-color: #f9fafb;
+}
+
+.mainContentArea {
+    flex: 1;
+    padding: 1rem;
+}
+
+.mainContent {
+    /* Main content styles remain here */
+}
+
+.dashboardHeader {
+    display: flex;
+    align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 1rem;
+}
+
+.dashboardTitle {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a202c;
+}
+
+.mobileNav {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.mobileNavButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex: 1;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.mobileNavButton:hover {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.mobileNavButton.active {
+    background-color: #eff6ff;
+    color: #2563eb;
+    border-color: #93c5fd;
+}
+
+/* Keep existing styles for student list, search, etc. */
+.studentsSection {
+    /* Assuming these styles exist and should be kept */
+}
+
+.searchWrap {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.searchWrap input {
+    border: none;
+    outline: none;
+    width: 100%;
+    margin-left: 0.5rem;
+    font-size: 1rem;
+    color: #1a202c;
+}
+
+.studentList {
+    display: grid;
+    gap: 1rem;
+}
+
+.studentListItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background-color: #fff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+}
+
+.studentListItem:hover {
+    border-color: #007bff;
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.1);
+}
+
+.studentListItem span:first-child {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.studentListItem span:last-child {
+    font-size: 0.9rem;
+    color: #718096;
+    background-color: #f0f4f8;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.emptyState {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #718096;
+    background-color: #fff;
+    border-radius: 8px;
+    border: 2px dashed #e2e8f0;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  position: fixed;
+  top: 2rem;
+  right: 2rem;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  color: #fff;
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  animation: toast-in 0.3s ease;
+}
+
+@keyframes toast-in {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.toast.success { background-color: #2f855a; }
+.toast.error { background-color: #c53030; }

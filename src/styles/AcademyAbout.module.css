@@ -1,42 +1,452 @@
+/* AcademyAbout.module.css */
 
 .academyAboutPage {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  overflow-x: clip;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 45%, #ffffff 100%);
+  color: #0f172a;
 }
 
 .container {
-  flex: 1;
-  padding: 2rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+  flex: 1 0 auto;
 }
 
-.about {
-  margin-bottom: 2rem;
+/* Hero Intro */
+.hero {
+  box-sizing: border-box;
+  text-align: center;
+  max-width: 780px;
+  min-width: 0;
+  margin: 0 auto 2.5rem;
+  padding: 2rem 1.5rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
 }
 
-.aboutContent {
+.eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.08);
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  margin-bottom: 0.9rem;
+}
+
+.heroTitle {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.9rem, 4vw, 2.85rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+}
+
+.heroSubtitle {
+  margin: 0 auto;
+  max-width: 660px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #475569;
+}
+
+/* Pillars Grid */
+.pillarsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+  margin-bottom: 2.5rem;
+}
+
+.pillarCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1.4rem 1.5rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.07);
+  overflow-wrap: break-word;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pillarCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(29, 78, 216, 0.25);
+  box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.12);
+}
+
+.pillarLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #0f766e;
+}
+
+.pillarValue {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+.pillarDetail {
+  margin: 0.15rem 0 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+/* Mission, Vision & Programs Bento Grid */
+.missionVisionGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
+  min-width: 0;
+  margin-bottom: 3.5rem;
 }
 
-.aboutCard {
-  background-color: #f9f9f9;
+.glassCard {
+  box-sizing: border-box;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1.85rem 1.75rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.09);
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+.missionCard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+}
+
+.visionCard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0f766e, #14b8a6);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.iconBadge {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(29, 78, 216, 0.1);
+  color: #1d4ed8;
+}
+
+.iconBadgeTeal {
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+}
+
+.cardTag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(29, 78, 216, 0.09);
+  color: #1d4ed8;
+}
+
+.cardTagTeal {
+  background: rgba(15, 118, 110, 0.11);
+  color: #0f766e;
+}
+
+.cardTitle {
+  margin: 0 0 0.65rem;
+  font-size: 1.45rem;
+  font-weight: 750;
+  color: #0f172a;
+}
+
+.cardBody {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #334155;
+}
+
+/* Section Headings */
+.valuesSection {
+  min-width: 0;
+  margin-bottom: 3.5rem;
+}
+
+.sectionHeadingGroup {
+  max-width: 720px;
+  margin-bottom: 1.75rem;
+}
+
+.sectionEyebrow {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1d4ed8;
+  margin-bottom: 0.45rem;
+}
+
+.sectionTitle {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.55rem, 3vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.sectionLead {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #475569;
+}
+
+/* Values Grid */
+.valuesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.valueCard {
+  --card-accent: var(--value-accent, #1d4ed8);
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  max-width: 100%;
   padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-top: 3px solid var(--card-accent);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  overflow-wrap: break-word;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.aboutCard h3 {
-  margin-top: 0;
-  font-size: 1.5rem;
+.valueCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -14px rgba(15, 23, 42, 0.14);
 }
 
-.aboutCard ul {
-  list-style: none;
-  padding: 0;
+.valueTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.15rem;
 }
 
-.aboutCard li {
-  margin-bottom: 0.5rem;
+.valueNumber {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--card-accent);
+}
+
+.valueDot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--card-accent);
+  opacity: 0.85;
+}
+
+.valueTitle {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 750;
+  color: #0f172a;
+}
+
+.valueDescription {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #475569;
+}
+
+/* Light CTA Banner */
+.ctaBanner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2rem 1.75rem;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.07) 0%, rgba(15, 118, 110, 0.08) 100%);
+  border: 1px solid rgba(29, 78, 216, 0.16);
+  box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.1);
+}
+
+.ctaText {
+  min-width: 0;
+  max-width: 640px;
+}
+
+.ctaTitle {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #0f172a;
+}
+
+.ctaSubtitle {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.35rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.primaryBtn {
+  background-color: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 8px 18px -6px rgba(29, 78, 216, 0.55);
+}
+
+.primaryBtn:hover {
+  background-color: #1e40af;
+  transform: translateY(-1px);
+}
+
+.secondaryBtn {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+}
+
+.secondaryBtn:hover {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.28);
+  transform: translateY(-1px);
+}
+
+/* Responsive Breakpoints */
+@media (min-width: 640px) {
+  .container {
+    padding: 3rem 1.75rem 4.5rem;
+  }
+
+  .pillarsGrid,
+  .valuesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ctaActions {
+    width: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .pillarsGrid,
+  .valuesGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .missionVisionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ctaBanner {
+    flex-direction: row;
+    align-items: center;
+    padding: 2.25rem 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillarCard,
+  .valueCard,
+  .primaryBtn,
+  .secondaryBtn {
+    transition: none;
+  }
+
+  .pillarCard:hover,
+  .valueCard:hover,
+  .primaryBtn:hover,
+  .secondaryBtn:hover {
+    transform: none;
+  }
 }

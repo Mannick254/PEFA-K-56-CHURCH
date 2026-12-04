@@ -1,0 +1,150 @@
+
+/* src/styles/academy/teacher/TeacherGradesTab.module.css */
+
+.gradesLayout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .gradesLayout {
+        grid-template-columns: 1fr 1.2fr;
+    }
+}
+
+.formContainer h3,
+.recentGradesContainer h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-top: 0;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #1a202c;
+}
+
+.formContainer,
+.recentGradesContainer {
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.gradeForm {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+}
+
+.formGroup label {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #4a5568;
+}
+
+.formGroup input,
+.formGroup select,
+.formGroup textarea {
+    padding: 0.75rem 1rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    width: 100%;
+    font-size: 1rem;
+    color: #2d3748;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formGroup input:focus,
+.formGroup select:focus,
+.formGroup textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.submitButton {
+    align-self: flex-start;
+    padding: 0.75rem 2rem;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.submitButton:hover {
+    background-color: #0056b3;
+}
+
+.submitButton:disabled {
+    background-color: #a0aec0;
+    cursor: not-allowed;
+}
+
+
+.recentGradesTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.recentGradesTable th,
+.recentGradesTable td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.recentGradesTable th {
+    background-color: #f8fafc;
+    font-weight: 600;
+    color: #4a5568;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+}
+
+.recentGradesTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.recentGradesTable tbody tr:hover {
+    background-color: #f7fafc;
+}
+
+.noGrades {
+    color: #718096;
+    font-style: italic;
+    text-align: center;
+    padding: 2rem;
+    background-color: #fdfdfe;
+    border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+    .gradesLayout {
+        gap: 1.5rem;
+    }
+
+    .formContainer,
+    .recentGradesContainer {
+        padding: 1.5rem;
+    }
+
+    .recentGradesTable th,
+    .recentGradesTable td {
+        padding: 0.5rem;
+    }
+}

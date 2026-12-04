@@ -1,0 +1,143 @@
+
+/* src/styles/academy/teacher/TeacherLessonsTab.module.css */
+
+.lessonsContainer {
+    padding: 2rem;
+    background-color: #f9f9f9;
+    font-family: 'Roboto', sans-serif;
+}
+
+.lessonsContainer h3 {
+    font-size: 1.5rem;
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.lessonForm {
+    margin-bottom: 2rem;
+    padding: 2rem;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.formGroup {
+    margin-bottom: 1.5rem;
+}
+
+.formGroup label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: #555;
+}
+
+.formGroup input,
+.formGroup textarea,
+.formGroup select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+.formGroup input:focus,
+.formGroup textarea:focus,
+.formGroup select:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+.submitButton {
+    background-color: #007bff;
+    color: #fff;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.submitButton:hover {
+    background-color: #0056b3;
+}
+
+.submitButton:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.lessonList {
+    list-style-type: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.lessonItem {
+    padding: 1.5rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.lessonHeader {
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+}
+
+.lessonType {
+    background-color: #007bff;
+    color: #fff;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    margin-right: 0.75rem;
+    text-transform: capitalize;
+}
+
+.lessonContent {
+    white-space: pre-wrap; /* preserves formatting of the lesson content */
+    margin-bottom: 1rem;
+    color: #555;
+}
+
+.homeworkDetails {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.9rem;
+    color: #777;
+}
+
+.noLessons {
+    color: #777;
+    font-style: italic;
+    text-align: center;
+    padding: 2rem;
+}
+
+@media (max-width: 768px) {
+    .lessonsContainer {
+        padding: 1rem;
+    }
+
+    .lessonForm {
+        padding: 1.5rem;
+    }
+
+    .homeworkDetails {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}

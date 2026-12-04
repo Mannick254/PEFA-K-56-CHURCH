@@ -3,6 +3,28 @@
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/lyrics-studio", "destination": "/lyrics-studio.html" },
     { "source": "/lyrics-studio/(.*)", "destination": "/lyrics-studio.html" },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "academy.pefak56church.top"
+        }
+      ],
+      "destination": "/index.html"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "redirects": [
+    {
+      "source": "/academy",
+      "destination": "https://academy.pefak56church.top",
+      "permanent": true
+    },
+    {
+      "source": "/academy/:path*",
+      "destination": "https://academy.pefak56church.top/:path*",
+      "permanent": true
+    }
   ]
 }

@@ -56,7 +56,7 @@ const AcademyContact = () => {
             <h2>Contact Information</h2>
             <div className={styles.infoItem}>
               <h3>Our Location</h3>
-              <p>Macharia Road, Kawangware 56 stage, Nairobi, Kenya</p>
+              <p>Off Muthiora Road, Kawangware 56 stage, Nairobi, Kenya</p>
             </div>
             <div className={styles.infoItem}>
               <h3>Email Us</h3>

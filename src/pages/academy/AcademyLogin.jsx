@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { supabase } from '../../supabaseClient';
+import RegisterTeacherModal from '../../components/academy/RTModal';
+import RegisterStudentModal from '../../components/academy/RSModal';
+
 import styles from '../../styles/academy/Login.module.css';
 
 const ROLE_ORDER = ['student', 'teacher', 'admin'];
@@ -21,31 +24,21 @@ const ROLE_META = {
   teacher: {
     label: 'Teacher',
     identifierLabel: 'Staff ID or Email Address',
-    placeholder: 'e.g. staff@academy.org or TCH-019',
+    placeholder: 'e.g. TCH-019 or staff@academy.org',
   },
   admin: {
     label: 'Admin',
     identifierLabel: 'Admin ID or Email Address',
-    placeholder: 'e.g. 4020 or example.com',
+    placeholder: 'e.g. Excel3 or admin@academy.org',
   },
-};
-
-const INITIAL_TEACHER_FORM = {
-  adminPassId: '',
-  fullName: '',
-  email: '',
-  staffId: '',
-  subjectSpecialty: '',
-  password: '',
-  confirmPassword: '',
 };
 
 const PROFILE_COLUMNS =
   'id, role, full_name, email, admission_no, staff_id, subject_specialty, class_name, is_active';
 
 const normalizeRole = (candidate, fallback = 'student') => {
-  if (candidate && VALID_ROLES.has(candidate)) return candidate;
-  return fallback;
+  const normalized = typeof candidate === 'string' ? candidate.trim().toLowerCase() : '';
+  return VALID_ROLES.has(normalized) ? normalized : fallback;
 };
 
 const readStoredUser = () => {
@@ -74,13 +67,11 @@ const buildNormalizedUser = (authUser, profile, fallbackRole = 'student') => {
   };
 };
 
-const sanitizeIlikePattern = (value) =>
-  value.replace(/[,()*\\]/g, '').replace(/[%_]/g, '\\$&').trim();
-
 const AcademyLogin = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const flipTimerRef = useRef(null);
+  const isMountedRef = useRef(true);
 
   const [sessionToken, setSessionToken] = useState(() =>
     localStorage.getItem('academyToken')
@@ -89,33 +80,38 @@ const AcademyLogin = () => {
 
   const isAdminLoggedIn = Boolean(sessionToken && sessionUser?.role === 'admin');
 
-  // 'login' | 'register-teacher' (only allowed when isAdminLoggedIn is true)
-  const [mode, setMode] = useState('login');
   const [roleTab, setRoleTab] = useState('student');
+  const roleTabRef = useRef(roleTab);
   const [isFlipping, setIsFlipping] = useState(false);
   const [flipDirection, setFlipDirection] = useState('forward');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
+  const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
 
-  // Login state
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
 
-  // Teacher registration state
-  const [teacherForm, setTeacherForm] = useState(INITIAL_TEACHER_FORM);
+  useEffect(() => {
+    roleTabRef.current = roleTab;
+  }, [roleTab]);
 
   const clearSessionState = useCallback(() => {
     localStorage.removeItem('academyToken');
     localStorage.removeItem('academyUser');
+    if (!isMountedRef.current) return;
     setSessionToken(null);
     setSessionUser(null);
+    setIsTeacherModalOpen(false);
+    setIsStudentModalOpen(false);
   }, []);
 
   const persistSessionState = useCallback((accessToken, normalizedUser) => {
     localStorage.setItem('academyToken', accessToken);
     localStorage.setItem('academyUser', JSON.stringify(normalizedUser));
+    if (!isMountedRef.current) return;
     setSessionToken(accessToken);
     setSessionUser(normalizedUser);
   }, []);
@@ -145,17 +141,18 @@ const AcademyLogin = () => {
 
       const existingRole = readStoredUser()?.role;
       const fallbackRole =
-        explicitFallbackRole || existingRole || roleTab || 'student';
+        explicitFallbackRole || existingRole || roleTabRef.current || 'student';
 
       persistSessionState(
         session.access_token,
         buildNormalizedUser(session.user, profile, fallbackRole)
       );
     },
-    [clearSessionState, persistSessionState, roleTab]
+    [clearSessionState, persistSessionState]
   );
 
   useEffect(() => {
+    isMountedRef.current = true;
     syncSessionFromSupabase();
 
     const {
@@ -168,14 +165,17 @@ const AcademyLogin = () => {
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isMountedRef.current = false;
+      subscription.unsubscribe();
+    };
   }, [syncSessionFromSupabase, clearSessionState]);
 
   useEffect(() => {
-    if (!isAdminLoggedIn && mode === 'register-teacher') {
-      setMode('login');
+    if (isAdminLoggedIn) {
+      setIsTeacherModalOpen(true);
     }
-  }, [isAdminLoggedIn, mode]);
+  }, [isAdminLoggedIn]);
 
   useEffect(() => {
     return () => {
@@ -188,7 +188,7 @@ const AcademyLogin = () => {
   const handleLogout = useCallback(async () => {
     await supabase.auth.signOut().catch(() => {});
     clearSessionState();
-    setMode('login');
+    if (!isMountedRef.current) return;
     setError('');
     setSuccess('');
   }, [clearSessionState]);
@@ -210,38 +210,28 @@ const AcademyLogin = () => {
     setIsFlipping(false);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
+        if (!isMountedRef.current) return;
         setIsFlipping(true);
         flipTimerRef.current = setTimeout(() => {
-          setIsFlipping(false);
+          if (isMountedRef.current) {
+            setIsFlipping(false);
+          }
         }, 620);
       });
     });
   };
 
-  const handleTeacherChange = (e) => {
-    const { name, value } = e.target;
-    setTeacherForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleModeSwitch = (nextMode) => {
-    if (nextMode === 'register-teacher' && !isAdminLoggedIn) {
-      setError('Sign in as an administrator first to register a teacher.');
-      return;
-    }
-    setMode(nextMode);
-    setError('');
-    setSuccess('');
-    setShowPassword(false);
-  };
-
   const resolveLoginEmail = async (rawIdentifier, selectedRole) => {
     const trimmed = rawIdentifier.trim();
+    if (!trimmed) {
+      throw new Error('Please enter your ID or email address.');
+    }
+
     if (trimmed.includes('@')) {
       return trimmed.toLowerCase();
     }
 
-    // 1. Primary lookup via SECURITY DEFINER RPC (safe under strict RLS)
-    const { data: rpcEmail, error: rpcError } = await supabase.rpc(
+    const { data, error: rpcError } = await supabase.rpc(
       'resolve_academy_login_email',
       {
         p_identifier: trimmed,
@@ -249,26 +239,15 @@ const AcademyLogin = () => {
       }
     );
 
-    if (!rpcError && rpcEmail) {
-      return String(rpcEmail).toLowerCase();
-    }
-
-    // 2. Fallback direct lookup if RPC is unavailable
-    const safeId = sanitizeIlikePattern(trimmed);
-    const { data, error: lookupError } = await supabase
-      .from('academy_users')
-      .select('email, role, is_active')
-      .eq('role', selectedRole)
-      .or(`staff_id.ilike.${safeId},admission_no.ilike.${safeId}`)
-      .maybeSingle();
-
-    if (lookupError && rpcError) {
+    if (rpcError) {
       throw new Error(
         'ID lookup is currently unavailable. Please sign in with your email address.'
       );
     }
 
-    if (!data?.email) {
+    const record = Array.isArray(data) ? data[0] : data;
+
+    if (!record?.email) {
       throw new Error(
         `No active ${
           ROLE_META[selectedRole]?.label.toLowerCase() || ''
@@ -276,13 +255,13 @@ const AcademyLogin = () => {
       );
     }
 
-    if (data.is_active === false) {
+    if (record.is_active === false) {
       throw new Error(
         'This account is inactive. Contact the academy administrator.'
       );
     }
 
-    return data.email.toLowerCase();
+    return record.email.trim().toLowerCase();
   };
 
   const handleLoginSubmit = async (e) => {
@@ -327,10 +306,11 @@ const AcademyLogin = () => {
         throw new Error('This account is inactive. Contact the administrator.');
       }
 
-      if (profile.role !== roleTab) {
+      const actualRole = normalizeRole(profile.role, '');
+      if (actualRole !== roleTab) {
         await supabase.auth.signOut().catch(() => {});
         clearSessionState();
-        const actualRoleLabel = ROLE_META[profile.role]?.label || profile.role;
+        const actualRoleLabel = ROLE_META[actualRole]?.label || profile.role;
         throw new Error(
           `This account is registered as a ${actualRoleLabel}. Please switch to the ${actualRoleLabel} tab to sign in.`
         );
@@ -346,87 +326,21 @@ const AcademyLogin = () => {
 
       navigate(targetRoute, { replace: true });
     } catch (err) {
-      setError(err.message || 'Unable to sign in right now.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleTeacherRegisterSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setSuccess('');
-
-    if (!isAdminLoggedIn || !sessionToken) {
-      setError('Only a logged-in administrator can register a teacher.');
-      setMode('login');
-      return;
-    }
-
-    if (!teacherForm.adminPassId.trim()) {
-      setError('Admin Pass ID is required to register a teacher.');
-      return;
-    }
-
-    if (teacherForm.password.length < 6) {
-      setError('Password must be at least 6 characters long.');
-      return;
-    }
-
-    if (teacherForm.password !== teacherForm.confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const {
-        data: { session: freshSession },
-      } = await supabase.auth.refreshSession();
-
-      const accessToken = freshSession?.access_token || sessionToken;
-
-      const { data, error: fnError } = await supabase.functions.invoke(
-        'register-academy-teacher',
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: {
-            adminPassId: teacherForm.adminPassId.trim(),
-            fullName: teacherForm.fullName.trim(),
-            email: teacherForm.email.trim().toLowerCase(),
-            staffId: teacherForm.staffId.trim() || null,
-            subjectSpecialty: teacherForm.subjectSpecialty.trim() || null,
-            password: teacherForm.password,
-          },
-        }
-      );
-
-      if (fnError) {
-        if (fnError.context?.status === 401) {
-          await handleLogout();
-        }
-        throw new Error(fnError.message || 'Teacher registration failed.');
+      if (isMountedRef.current) {
+        setError(err.message || 'Unable to sign in right now.');
       }
-
-      if (data?.error) {
-        throw new Error(data.error);
-      }
-
-      const createdName =
-        teacherForm.fullName.trim() || teacherForm.email.trim();
-      setSuccess(`Teacher account created for ${createdName}.`);
-      setTeacherForm(INITIAL_TEACHER_FORM);
-    } catch (err) {
-      setError(err.message || 'Teacher registration failed.');
     } finally {
-      setLoading(false);
+      if (isMountedRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   const activeRole = ROLE_META[roleTab] || ROLE_META.student;
+  const backPath = isAdminLoggedIn ? '/academy/admin' : '/academy';
+  const backLabel = isAdminLoggedIn
+    ? 'Back to Academy Admin'
+    : 'Back to Academy';
 
   const flipClass = isFlipping
     ? flipDirection === 'reverse'
@@ -438,14 +352,14 @@ const AcademyLogin = () => {
     <div className={styles.wrapper}>
       <div className={styles.card}>
         <div className={styles.header}>
-          <Link to="/academy" className={styles.backLink}>
-            &larr; Back to Academy
+          <Link to={backPath} className={styles.backLink}>
+            &larr; {backLabel}
           </Link>
           <h2>Academy Portal</h2>
           <p>
-            {mode === 'login'
-              ? 'Sign in to access results, fees, classes, or administration.'
-              : 'Register a New Teacher Account (Admin Session & Pass ID Required)'}
+            {isAdminLoggedIn
+              ? 'Admin authenticated. Register a teacher or student account via the modals.'
+              : 'Sign in to access results, fees, classes, or administration.'}
           </p>
         </div>
 
@@ -468,37 +382,6 @@ const AcademyLogin = () => {
           </div>
         )}
 
-        {isAdminLoggedIn && (
-          <div
-            className={styles.modeTabs}
-            role="tablist"
-            aria-label="Admin Portal Mode"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'login'}
-              className={`${styles.modeTab} ${
-                mode === 'login' ? styles.modeTabActive : ''
-              }`}
-              onClick={() => handleModeSwitch('login')}
-            >
-              Portal Login
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'register-teacher'}
-              className={`${styles.modeTab} ${
-                mode === 'register-teacher' ? styles.modeTabActive : ''
-              }`}
-              onClick={() => handleModeSwitch('register-teacher')}
-            >
-              Register Teacher
-            </button>
-          </div>
-        )}
-
         {error && (
           <div className={`${styles.alert} ${styles.alertError}`} role="alert">
             {error}
@@ -510,7 +393,35 @@ const AcademyLogin = () => {
           </div>
         )}
 
-        {mode === 'login' || !isAdminLoggedIn ? (
+        {isAdminLoggedIn ? (
+          <div className={styles.form}>
+            <button
+              type="button"
+              className={styles.submitBtn}
+              onClick={() => {
+                setError('');
+                setIsStudentModalOpen(false);
+                setIsTeacherModalOpen(true);
+              }}
+            >
+              Open Teacher Registration Modal
+            </button>
+            <button
+              type="button"
+              className={styles.submitBtn}
+              onClick={() => {
+                setError('');
+                setIsTeacherModalOpen(false);
+                setIsStudentModalOpen(true);
+              }}
+            >
+              Open Student Registration Modal
+            </button>
+            <Link to="/academy/admin" className={styles.secondaryBtn}>
+              Go to Academy Admin
+            </Link>
+          </div>
+        ) : (
           <div className={styles.coinStage}>
             <div className={`${styles.coinBody} ${flipClass}`}>
               <form onSubmit={handleLoginSubmit} className={styles.form}>
@@ -587,134 +498,28 @@ const AcademyLogin = () => {
               </form>
             </div>
           </div>
-        ) : (
-          <form onSubmit={handleTeacherRegisterSubmit} className={styles.form}>
-            <div className={styles.formGroup}>
-              <label htmlFor="adminPassId">
-                Admin Pass ID <span className={styles.requiredStar}>*</span>
-              </label>
-              <input
-                id="adminPassId"
-                name="adminPassId"
-                type="password"
-                required
-                autoComplete="off"
-                value={teacherForm.adminPassId}
-                onChange={handleTeacherChange}
-                placeholder="Enter special Admin Pass ID"
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="fullName">
-                Full Name <span className={styles.requiredStar}>*</span>
-              </label>
-              <input
-                id="fullName"
-                name="fullName"
-                type="text"
-                required
-                autoComplete="name"
-                value={teacherForm.fullName}
-                onChange={handleTeacherChange}
-                placeholder="e.g. Grace Mwangi"
-              />
-            </div>
-
-            <div className={styles.formRow}>
-              <div className={styles.formGroup}>
-                <label htmlFor="email">
-                  Email Address <span className={styles.requiredStar}>*</span>
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={teacherForm.email}
-                  onChange={handleTeacherChange}
-                  placeholder="grace@academy.org"
-                />
-              </div>
-
-              <div className={styles.formGroup}>
-                <label htmlFor="staffId">Staff / TSC Number</label>
-                <input
-                  id="staffId"
-                  name="staffId"
-                  type="text"
-                  value={teacherForm.staffId}
-                  onChange={handleTeacherChange}
-                  placeholder="Optional staff code"
-                />
-              </div>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="subjectSpecialty">Subject / Class Assigned</label>
-              <input
-                id="subjectSpecialty"
-                name="subjectSpecialty"
-                type="text"
-                value={teacherForm.subjectSpecialty}
-                onChange={handleTeacherChange}
-                placeholder="e.g. Mathematics & Science"
-              />
-            </div>
-
-            <div className={styles.formRow}>
-              <div className={styles.formGroup}>
-                <label htmlFor="regPassword">
-                  Initial Password <span className={styles.requiredStar}>*</span>
-                </label>
-                <input
-                  id="regPassword"
-                  name="password"
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete="new-password"
-                  value={teacherForm.password}
-                  onChange={handleTeacherChange}
-                  placeholder="Min. 6 characters"
-                />
-              </div>
-
-              <div className={styles.formGroup}>
-                <label htmlFor="confirmPassword">
-                  Confirm Password <span className={styles.requiredStar}>*</span>
-                </label>
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type="password"
-                  required
-                  autoComplete="new-password"
-                  value={teacherForm.confirmPassword}
-                  onChange={handleTeacherChange}
-                  placeholder="Re-enter password"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className={styles.submitBtn}
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <span className={styles.spinner} aria-hidden="true" />
-                  Creating Teacher Account...
-                </>
-              ) : (
-                'Create Teacher Account'
-              )}
-            </button>
-          </form>
         )}
       </div>
+
+      <RegisterTeacherModal
+        isOpen={isAdminLoggedIn && isTeacherModalOpen}
+        onClose={() => setIsTeacherModalOpen(false)}
+        onSessionExpired={handleLogout}
+        onSuccess={(msg) => {
+          setError('');
+          setSuccess(msg);
+        }}
+      />
+
+      <RegisterStudentModal
+        isOpen={isAdminLoggedIn && isStudentModalOpen}
+        onClose={() => setIsStudentModalOpen(false)}
+        onSessionExpired={handleLogout}
+        onSuccess={(msg) => {
+          setError('');
+          setSuccess(msg);
+        }}
+      />
     </div>
   );
 };

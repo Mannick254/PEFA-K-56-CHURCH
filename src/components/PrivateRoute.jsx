@@ -12,7 +12,6 @@ const PrivateRoute = ({ children }) => {
 
     const checkAuth = async () => {
       try {
-        // 1. Check local session state first to avoid throwing errors on fresh loads
         const { data: { session } } = await supabase.auth.getSession();
 
         if (!session) {
@@ -23,7 +22,6 @@ const PrivateRoute = ({ children }) => {
           return;
         }
 
-        // 2. Validate token/user status with Supabase if a session exists
         const { data: { user: currentUser }, error } = await supabase.auth.getUser();
 
         if (isMounted) {
@@ -40,7 +38,6 @@ const PrivateRoute = ({ children }) => {
 
     checkAuth();
 
-    // 3. Keep real-time auth changes synchronized
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         if (isMounted) {
@@ -66,9 +63,13 @@ const PrivateRoute = ({ children }) => {
 
   const hasDataAccess = sessionStorage.getItem('hasDataAccess') === 'true';
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isProfileRoute = location.pathname === '/profile';
 
   if (user) {
     if (isAdminRoute && user.user_metadata?.role === 'admin') {
+      return children;
+    }
+    if (isProfileRoute) {
       return children;
     }
     if (!isAdminRoute && hasDataAccess) {
@@ -76,7 +77,6 @@ const PrivateRoute = ({ children }) => {
     }
   }
 
-  // Redirect to correct login route
   const redirectTo = isAdminRoute ? '/admin-login' : '/data-login';
 
   return <Navigate to={redirectTo} state={{ from: location }} replace />;

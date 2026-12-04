@@ -1,9 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { supabase } from '../supabaseClient';
-import * as Icons from 'lucide-react';
+import { Sparkles, Type, Quote, UserPlus, Calendar, MapPin, UserCheck } from '../icons';
 import { STATIC_MINISTRIES } from '../data/ministries';
 import styles from '../styles/ChurchDepartmentReader.module.css';
 import readerStyles from '../styles/SermonReader.module.css';
@@ -93,7 +92,7 @@ const ChurchDepartmentReader = () => {
     );
   }
 
-  const IconComponent = Icons[dept.iconName] || Icons.Sparkles;
+  const IconComponent = Sparkles;
   const paragraphs = dept.description.split('\n\n');
 
   return (
@@ -125,7 +124,7 @@ const ChurchDepartmentReader = () => {
                     disabled={fontSize >= 32}
                     className={readerStyles.fontBtn}
                 >
-                    <Icons.Type size={15} /><span className={readerStyles.controlSign}>+</span>
+                    <Type size={15} /><span className={readerStyles.controlSign}>+</span>
                 </button>
                 <span className={readerStyles.fontSizeIndicator}>{fontSize}px</span>
                 <button 
@@ -134,7 +133,7 @@ const ChurchDepartmentReader = () => {
                     disabled={fontSize <= 16}
                     className={readerStyles.fontBtn}
                 >
-                    <Icons.Type size={12} /><span className={readerStyles.controlSign}>-</span>
+                    <Type size={12} /><span className={readerStyles.controlSign}>-</span>
                 </button>
             </div>
           </div>
@@ -156,7 +155,7 @@ const ChurchDepartmentReader = () => {
               if (isVerse) {
                 return (
                   <blockquote key={idx} className={styles.scriptureCallout}>
-                    <Icons.Quote size={24} className={styles.quoteIcon} />
+                    <Quote size={24} className={styles.quoteIcon} />
                     <p className={styles.scriptureText}>{para}</p>
                   </blockquote>
                 );
@@ -172,7 +171,7 @@ const ChurchDepartmentReader = () => {
             {nameSlug === 'discipleship-mentorship' && (
               <div className={styles.ctaBox}>
               <div className={styles.ctaHeader}>
-                <Icons.UserPlus size={22} className={styles.ctaIcon} />
+                <UserPlus size={22} className={styles.ctaIcon} />
                 <h3>Discipleship Program Portal</h3>
               </div>
               <p>Access exclusive resources, track your progress, and connect with your mentor.</p>
@@ -182,7 +181,7 @@ const ChurchDepartmentReader = () => {
 
             <div className={styles.ctaBox}>
               <div className={styles.ctaHeader}>
-                <Icons.UserPlus size={22} className={styles.ctaIcon} />
+                <UserPlus size={22} className={styles.ctaIcon} />
                 <h3>Get Involved with {dept.name}</h3>
               </div>
               <p>Ready to deploy your gifts? Connect with our team to start serving in this department.</p>
@@ -195,17 +194,17 @@ const ChurchDepartmentReader = () => {
               <h4 className={styles.sidebarHeading}>DEPARTMENT BRIEF</h4>
               
               <div className={styles.infoGroup}>
-                <span className={styles.infoLabel}><Icons.Calendar size={14} /> MEETING TIME</span>
+                <span className={styles.infoLabel}><Calendar size={14} /> MEETING TIME</span>
                 <span className={styles.infoValue}>{dept.meetingTime}</span>
               </div>
 
               <div className={styles.infoGroup}>
-                <span className={styles.infoLabel}><Icons.MapPin size={14} /> LOCATION</span>
+                <span className={styles.infoLabel}><MapPin size={14} /> LOCATION</span>
                 <span className={styles.infoValue}>{dept.location}</span>
               </div>
 
               <div className={styles.infoGroup}>
-                <span className={styles.infoLabel}><Icons.UserCheck size={14} /> LEADERSHIP</span>
+                <span className={styles.infoLabel}><UserCheck size={14} /> LEADERSHIP</span>
                 <span className={styles.infoValue}>{dept.head || 'Church Leadership Council'}</span>
               </div>
 

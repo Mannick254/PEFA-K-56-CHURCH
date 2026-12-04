@@ -1,0 +1,18 @@
+.layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  .content {
+    flex: 1;
+    padding-top: var(--navbar-height, 60px); /* Add padding to prevent content from being hidden behind the navbar */
+  }
+  
+  /* Add this class to your App.css or a global stylesheet if you haven't already */
+  .breadcrumb-container {
+    padding: 1rem 2rem; /* Example padding */
+    background-color: #f8f9fa; /* Example background */
+    border-bottom: 1px solid #dee2e6; /* Example border */
+  }
+  

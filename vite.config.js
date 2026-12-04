@@ -6,6 +6,7 @@ import svgr from 'vite-plugin-svgr';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 import { createHtmlPlugin } from 'vite-plugin-html';
+import legacy from '@vitejs/plugin-legacy';
 
 export default defineConfig(({ command }) => {
   const isBuild = command === 'build';
@@ -13,6 +14,9 @@ export default defineConfig(({ command }) => {
   return {
     plugins: [
       react(),
+      legacy({
+        targets: ['defaults', 'not IE 11'],
+      }),
       svgr({ exportAs: 'ReactComponent' }),
       ViteImageOptimizer(),
       createHtmlPlugin({
@@ -92,7 +96,6 @@ export default defineConfig(({ command }) => {
             react: ['react', 'react-dom'],
             supabase: ['@supabase/supabase-js'],
             motion: ['framer-motion'],
-            icons: ['lucide-react'],
             charting: ['chart.js', 'react-chartjs-2'],
             pdf: ['jspdf', 'jspdf-autotable'],
           },

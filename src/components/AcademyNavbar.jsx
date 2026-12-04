@@ -1,71 +1,141 @@
-
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { NavLink, Link } from 'react-router-dom';
 import styles from '../styles/AcademyNavbar.module.css';
+import { supabase } from '../supabaseClient';
+import { User, LogIn } from '../icons';
+
+const NAV_LINKS = [
+  { name: 'Home', path: '/academy', end: true },
+  { name: 'About', path: '/academy/about' },
+  { name: 'Admissions', path: '/academy/admissions' },
+  { name: 'Academics', path: '/academy/academics' },
+  { name: 'Contact', path: '/academy/contact' },
+  { name: 'Church', path: '/', end: true },
+];
 
 const AcademyNavbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-
-  const handleScroll = () => setScrolled(window.scrollY > 20);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
+    let isMounted = true;
+
+    const fetchUser = async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (isMounted) {
+          setUser(session?.user ?? null);
+        }
+      } catch (error) {
+        console.error('Error fetching user session:', error);
+      }
+    };
+
+    fetchUser();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (isMounted) {
+          setUser(session?.user ?? null);
+        }
+      }
+    );
+
+    return () => {
+      isMounted = false;
+      authListener?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const closeAll = useCallback(() => {
-    setIsOpen(false);
-  }, []);
-
-  const navLinks = [
-    { name: 'Home', path: '/academy' },
-    { name: 'About', path: '/academy/about' },
-    { name: 'Admissions', path: '/academy/admissions' },
-    { name: 'Academics', path: '/academy/academics' },
-    { name: 'Contact', path: '/academy/contact' },
-    { name: 'Visit Church', path: '/' },
-
-  ];
+  const authLink = user ? (
+    <Link
+      to="/profile"
+      className={`${styles.authLink} ${styles.authProfile}`}
+    >
+      <User size={16} aria-hidden="true" />
+      <span>My Profile</span>
+    </Link>
+  ) : (
+    <Link to="/academy/login" className={styles.authLink}>
+      <LogIn size={16} aria-hidden="true" />
+      <span>Login</span>
+    </Link>
+  );
 
   return (
-    <header className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}>
-      <div className={styles.navContainer}>
-        <NavLink to="/academy" className={styles.navbarBrand} onClick={closeAll}>
-        <div className={styles.logoWrapper}>
-          <img src="https://res.cloudinary.com/dtcb3ffnv/image/upload/v1780723691/Untitled-design-24-_lfef05.png" alt="PEFA Fiftysix Academy" className={styles.logo} />
-          </div>
+    <div className={`${styles.wrapper} ${scrolled ? styles.scrolled : ''}`}>
+      <header className={styles.navbar}>
+        <div className={styles.navContainer}>
+          <NavLink to="/academy" end className={styles.navbarBrand}>
+            <div className={styles.logoWrapper}>
+              <img
+                src="https://res.cloudinary.com/dtcb3ffnv/image/upload/v1780723691/Untitled-design-24-_lfef05.png"
+                alt="PEFA FiftySix Academy"
+                className={styles.logo}
+              />
+            </div>
+            <div className={styles.brandText}>
+              <span className={styles.brandMain}>PEFA FiftySix</span>
+              <span className={styles.brandSub}>ACADEMY</span>
+            </div>
+          </NavLink>
 
-          <div className={styles.brandText}>
-            <span className={styles.brandMain}>PEFA FiftySix</span>
-            <span className={styles.brandSub}>ACADEMY</span>
-          </div>
-        </NavLink>
+          {/* Desktop Navigation Menu */}
+          <nav className={styles.desktopNav} aria-label="Primary navigation">
+            <ul className={styles.navList}>
+              {NAV_LINKS.map((link) => (
+                <li key={link.name}>
+                  <NavLink
+                    to={link.path}
+                    end={link.end}
+                    className={({ isActive }) =>
+                      `${styles.navLink} ${isActive ? styles.active : ''}`
+                    }
+                  >
+                    {link.name}
+                  </NavLink>
+                </li>
+              ))}
+              <li className={styles.authItem}>{authLink}</li>
+            </ul>
+          </nav>
 
-        <button
-          className={`${styles.menuToggle} ${isOpen ? styles.toggleActive : ''}`}
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label="Toggle Menu"
-          aria-expanded={isOpen}
-        >
-          <span className={styles.bar}></span>
-          <span className={styles.bar}></span>
-          <span className={styles.bar}></span>
-        </button>
+          {/* Mobile Auth Link */}
+          <div className={styles.mobileAuth}>{authLink}</div>
+        </div>
+      </header>
 
-        <nav className={`${styles.navMenu} ${isOpen ? styles.menuOpen : ''}`}>
-          <ul className={styles.navList}>
-            {navLinks.map((link) => (
-              <li key={link.name}>
-                <NavLink to={link.path} className={styles.navLink} onClick={closeAll}>
-                  {link.name}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </header>
+      {/* Thin Navigation Bar for Mobile */}
+      <nav className={styles.thinNav} aria-label="Mobile navigation">
+        <ul className={styles.thinNavList}>
+          {NAV_LINKS.map((link) => (
+            <li key={link.name}>
+              <NavLink
+                to={link.path}
+                end={link.end}
+                className={({ isActive }) =>
+                  `${styles.thinNavLink} ${isActive ? styles.thinActive : ''}`
+                }
+              >
+                {link.name}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 };
 

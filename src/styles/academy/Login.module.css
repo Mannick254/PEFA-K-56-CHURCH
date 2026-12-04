@@ -1,446 +1,366 @@
 .wrapper {
-    --auth-bg-start: #f1f5f9;
-    --auth-bg-end: #e2e8f0;
-    --auth-surface: #ffffff;
-    --auth-surface-subtle: #f8fafc;
-    --auth-border: #e2e8f0;
-    --auth-border-strong: #cbd5e1;
-    --auth-text: #0f172a;
-    --auth-text-muted: #64748b;
-    --auth-primary: #1d4ed8;
-    --auth-primary-hover: #1e40af;
-    --auth-primary-soft: rgba(29, 78, 216, 0.1);
-    --auth-danger: #b91c1c;
-    --auth-danger-bg: #fef2f2;
-    --auth-danger-border: #fecaca;
-    --auth-success: #15803d;
-    --auth-success-bg: #f0fdf4;
-    --auth-success-border: #bbf7d0;
-    --auth-radius-lg: 20px;
-    --auth-radius-md: 12px;
-    --auth-radius-sm: 8px;
-    --auth-shadow:
-      0 20px 25px -5px rgba(15, 23, 42, 0.08),
-      0 8px 10px -6px rgba(15, 23, 42, 0.05);
-  
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: clamp(16px, 4vw, 40px);
-    background:
-      radial-gradient(circle at top left, rgba(29, 78, 216, 0.08), transparent 45%),
-      radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.08), transparent 45%),
-      linear-gradient(135deg, var(--auth-bg-start), var(--auth-bg-end));
-    font-family:
-      -apple-system,
-      BlinkMacSystemFont,
-      'Inter',
-      'Segoe UI',
-      Roboto,
-      sans-serif;
-    color: var(--auth-text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  /* Replaced the original gradient with the requested background image and a dark overlay */
+  background: linear-gradient(rgba(17, 24, 39, 0.65), rgba(17, 24, 39, 0.65)), url('https://i.ibb.co/rn6fZDv/470134962-122128318094474773-4670327429593940445-n.jpg') no-repeat center center;
+  background-size: cover;
+  box-sizing: border-box;
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 16px;
+  padding: 1.75rem;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
+  border: 1px solid #e2e8f0;
+  box-sizing: border-box;
+}
+
+.header {
+  margin-bottom: 1.25rem;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+  margin-bottom: 0.75rem;
+  transition: color 0.15s ease;
+}
+
+.backLink:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.015em;
+}
+
+.header p {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.adminBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.adminBanner > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.adminBadge {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.adminMeta {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #1e3a8a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linkBtn {
+  background: transparent;
+  border: none;
+  color: #1d4ed8;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.linkBtn:hover {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.alert {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin-bottom: 1rem;
+}
+
+.alertError {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.alertSuccess {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.coinStage {
+  perspective: 1000px;
+}
+
+.coinBody {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.coinFlipForward {
+  animation: coinFlipForwardAnim 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.coinFlipReverse {
+  animation: coinFlipReverseAnim 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.roleSelector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0.3rem;
+  background: #f1f5f9;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.roleChip {
+  padding: 0.5rem 0.65rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #475569;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.roleChip:hover:not(.roleChipSelected) {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.roleChipSelected {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.formGroup label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.formGroup input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.68rem 0.82rem;
+  font-size: 0.92rem;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.formGroup input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.formGroup input::placeholder {
+  color: #94a3b8;
+}
+
+.inputWithAction {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputWithAction input {
+  padding-right: 3.75rem;
+}
+
+.inputActionBtn {
+  position: absolute;
+  right: 0.45rem;
+  background: transparent;
+  border: none;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.inputActionBtn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.72rem 1.15rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: #2563eb;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.submitBtn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.submitBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.68rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.secondaryBtn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.spinner {
+  width: 0.92rem;
+  height: 0.92rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: loginSpin 0.7s linear infinite;
+}
+
+@keyframes coinFlipForwardAnim {
+  0% {
+    opacity: 0.45;
+    transform: rotateY(-28deg) scale(0.985);
   }
-  
-  .wrapper *,
-  .wrapper *::before,
-  .wrapper *::after {
-    box-sizing: border-box;
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
   }
-  
+}
+
+@keyframes coinFlipReverseAnim {
+  0% {
+    opacity: 0.45;
+    transform: rotateY(28deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes loginSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .wrapper {
+    padding: 1rem 0.75rem;
+  }
+
   .card {
-    width: 100%;
-    max-width: 460px;
-    background: var(--auth-surface);
-    border: 1px solid var(--auth-border);
-    border-radius: var(--auth-radius-lg);
-    padding: clamp(24px, 5vw, 36px);
-    box-shadow: var(--auth-shadow);
-    animation: cardFadeIn 0.25s ease-out;
+    padding: 1.25rem;
+    border-radius: 14px;
   }
-  
-  @keyframes cardFadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  
-  /* Coin Flip Stage (Centered Vertical Axis) */
-  .coinStage {
-    perspective: 1400px;
-  }
-  
-  .coinBody {
-    transform-style: preserve-3d;
-    transform-origin: center center;
-  }
-  
-  .coinFlipForward {
-    animation: coinSpinForward 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  
-  .coinFlipReverse {
-    animation: coinSpinReverse 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  
-  @keyframes coinSpinForward {
-    0% {
-      transform: rotateY(0deg) scale(1);
-    }
-    45% {
-      transform: rotateY(180deg) scale(0.95);
-    }
-    100% {
-      transform: rotateY(360deg) scale(1);
-    }
-  }
-  
-  @keyframes coinSpinReverse {
-    0% {
-      transform: rotateY(0deg) scale(1);
-    }
-    45% {
-      transform: rotateY(-180deg) scale(0.95);
-    }
-    100% {
-      transform: rotateY(-360deg) scale(1);
-    }
-  }
-  
-  @media (prefers-reduced-motion: reduce) {
-    .coinFlipForward,
-    .coinFlipReverse,
-    .card {
-      animation: none;
-    }
-  }
-  
-  /* Header */
-  .header {
-    margin-bottom: 20px;
-  }
-  
-  .backLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--auth-text-muted);
-    text-decoration: none;
-    margin-bottom: 14px;
-    transition: color 0.15s ease, transform 0.15s ease;
-  }
-  
-  .backLink:hover {
-    color: var(--auth-primary);
-    transform: translateX(-2px);
-  }
-  
+
   .header h2 {
-    margin: 0 0 6px;
-    font-size: 1.65rem;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--auth-text);
+    font-size: 1.3rem;
   }
-  
-  .header p {
-    margin: 0;
-    font-size: 0.925rem;
-    line-height: 1.45;
-    color: var(--auth-text-muted);
-  }
-  
-  /* Admin Session Banner */
+
   .adminBanner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
-    margin-bottom: 16px;
-    border-radius: var(--auth-radius-md);
-    background: var(--auth-surface-subtle);
-    border: 1px solid var(--auth-border);
-    font-size: 0.82rem;
-  }
-  
-  .adminBadge {
-    display: inline-block;
-    margin-right: 8px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--auth-primary);
-    background: var(--auth-primary-soft);
-  }
-  
-  .adminMeta {
-    color: var(--auth-text);
-    font-weight: 500;
-  }
-  
-  .linkBtn {
-    appearance: none;
-    background: transparent;
-    border: none;
-    padding: 4px 6px;
-    border-radius: 6px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--auth-danger);
-    cursor: pointer;
-  }
-  
-  .linkBtn:hover {
-    background: var(--auth-danger-bg);
-  }
-  
-  /* Mode Switcher */
-  .modeTabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    padding: 5px;
-    background: var(--auth-surface-subtle);
-    border: 1px solid var(--auth-border);
-    border-radius: var(--auth-radius-md);
-    margin-bottom: 20px;
-  }
-  
-  .modeTab {
-    appearance: none;
-    border: none;
-    background: transparent;
-    padding: 10px 14px;
-    border-radius: var(--auth-radius-sm);
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--auth-text-muted);
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-  
-  .modeTab:hover {
-    color: var(--auth-text);
-  }
-  
-  .modeTabActive {
-    background: var(--auth-surface);
-    color: var(--auth-primary);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-  }
-  
-  /* Alerts */
-  .alert {
-    padding: 12px 14px;
-    border-radius: var(--auth-radius-md);
-    font-size: 0.875rem;
-    line-height: 1.4;
-    margin-bottom: 18px;
-    font-weight: 500;
-  }
-  
-  .alertError {
-    background: var(--auth-danger-bg);
-    color: var(--auth-danger);
-    border: 1px solid var(--auth-danger-border);
-  }
-  
-  .alertSuccess {
-    background: var(--auth-success-bg);
-    color: var(--auth-success);
-    border: 1px solid var(--auth-success-border);
-  }
-  
-  /* Form */
-  .form {
-    display: flex;
     flex-direction: column;
-    gap: 16px;
+    align-items: flex-start;
   }
-  
-  .formRow {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  
-  /* Role Selector */
-  .roleSelector {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  
-  .roleChip {
-    appearance: none;
-    background: var(--auth-surface-subtle);
-    border: 1px solid var(--auth-border);
-    border-radius: var(--auth-radius-sm);
-    padding: 9px 10px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--auth-text-muted);
-    cursor: pointer;
-    transition: all 0.16s ease;
-  }
-  
-  .roleChip:hover {
-    border-color: var(--auth-border-strong);
-    color: var(--auth-text);
-  }
-  
-  .roleChipSelected {
-    background: var(--auth-primary-soft);
-    border-color: var(--auth-primary);
-    color: var(--auth-primary);
-  }
-  
-  /* Inputs */
-  .formGroup {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  
-  .formGroup label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--auth-text);
-  }
-  
-  .requiredStar {
-    color: var(--auth-danger);
-  }
-  
-  .formGroup input {
-    width: 100%;
-    padding: 11px 13px;
-    font-size: 0.925rem;
-    line-height: 1.4;
-    color: var(--auth-text);
-    background: var(--auth-surface);
-    border: 1px solid var(--auth-border-strong);
-    border-radius: var(--auth-radius-sm);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  
-  .formGroup input::placeholder {
-    color: #94a3b8;
-  }
-  
-  .formGroup input:focus {
-    outline: none;
-    border-color: var(--auth-primary);
-    box-shadow: 0 0 0 3px var(--auth-primary-soft);
-  }
-  
-  /* Password Toggle */
-  .inputWithAction {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  
-  .inputWithAction input {
-    padding-right: 62px;
-  }
-  
-  .inputActionBtn {
-    position: absolute;
-    right: 8px;
-    background: transparent;
-    border: none;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--auth-text-muted);
-    cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
-  }
-  
-  .inputActionBtn:hover {
-    color: var(--auth-primary);
-    background: var(--auth-primary-soft);
-  }
-  
-  /* Primary Button */
-  .submitBtn {
-    margin-top: 4px;
-    width: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 18px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: #ffffff;
-    background: var(--auth-primary);
-    border: none;
-    border-radius: var(--auth-radius-md);
-    cursor: pointer;
-    transition: background-color 0.16s ease, transform 0.1s ease, opacity 0.16s ease;
-  }
-  
-  .submitBtn:hover:not(:disabled) {
-    background: var(--auth-primary-hover);
-  }
-  
-  .submitBtn:active:not(:disabled) {
-    transform: scale(0.99);
-  }
-  
-  .submitBtn:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-  }
-  
-  /* Focus Accessibility */
-  .wrapper button:focus-visible,
-  .wrapper a:focus-visible {
-    outline: 2px solid var(--auth-primary);
-    outline-offset: 2px;
-  }
-  
-  /* Loading Spinner */
-  .spinner {
-    width: 15px;
-    height: 15px;
-    border: 2px solid rgba(255, 255, 255, 0.35);
-    border-top-color: #ffffff;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-  }
-  
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  
-  /* Responsive */
-  @media (max-width: 520px) {
-    .card {
-      border-radius: var(--auth-radius-md);
-    }
-  
-    .formRow {
-      grid-template-columns: 1fr;
-    }
-  
-    .roleSelector {
-      grid-template-columns: 1fr;
-    }
-  }
+}

@@ -1,3 +1,24 @@
+/* Back Button */
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #334155;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.backButton:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+}
+
 .portalWrap {
   min-height: 100vh;
   background: #f4f6f9;
@@ -745,4 +766,568 @@
     width: 100%;
     min-width: 0;
   }
+}
+
+.adminLayout {
+}
+
+.adminContent {
+  padding-top: var(--navbar-height, 120px);
+}
+.navbar {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1020;
+  transition: all 0.3s ease-in-out;
+}
+
+.navbar.scrolled {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+}
+
+.utilityBar {
+  background-color: #f8f9fa;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  color: #6c757d;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.utilityInner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.utilityLeft, .utilityRight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.shieldIcon {
+  font-size: 0.9rem;
+  color: #007bff;
+}
+
+.publicSiteLink {
+  color: #007bff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+}
+.publicSiteLink:hover {
+  text-decoration: underline;
+}
+
+/* Main Navigation Container */
+.navContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Brand */
+.navbarBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+
+.logoWrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+}
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+}
+.brandMain {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #343a40;
+  line-height: 1.2;
+}
+.brandSub {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6c757d;
+}
+
+/* Main Navigation */
+.navMenu {
+  display: flex;
+  align-items: center;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navGroup {
+  position: relative;
+}
+
+.groupToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #495057;
+  border-radius: 6px;
+  transition: background-color 0.2s, color 0.2s;
+}
+.groupToggle:hover {
+  background-color: #f1f3f5;
+  color: #212529;
+}
+
+.navGroup.groupActive .groupToggle {
+  color: #007bff;
+  background-color: rgba(0,123,255,0.1);
+}
+
+.groupIcon {
+  font-size: 1.1rem;
+  color: #868e96;
+}
+.navGroup.groupActive .groupIcon {
+  color: #007bff;
+}
+
+.chevron {
+  font-size: 0.7rem;
+  margin-left: 0.25rem;
+  transition: transform 0.2s ease;
+}
+.navGroup.groupOpen .chevron {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Styles */
+.dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1001;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  width: 560px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s, top 0.2s ease;
+  border: 1px solid #dee2e6;
+  margin-top: 10px;
+}
+.navGroup.groupOpen .dropdown {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  margin-top: 5px;
+}
+
+.dropdownHeader {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e9ecef;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dropdownHeading {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #343a40;
+}
+.dropdownCount {
+  font-size: 0.8rem;
+  background-color: #e9ecef;
+  color: #495057;
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+}
+.dropdownGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+/* Nav Link (in dropdown) */
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #495057;
+  transition: background-color 0.2s;
+  position: relative;
+}
+.navLink:hover {
+  background-color: #f8f9fa;
+}
+.navLink.active {
+  background-color: rgba(0, 123, 255, 0.08);
+  color: #0056b3;
+  font-weight: 600;
+}
+.navLink.active::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 60%;
+  width: 4px;
+  background-color: #007bff;
+  border-radius: 0 4px 4px 0;
+}
+
+.linkIconWrap {
+  background-color: #e9ecef;
+  color: #495057;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+.navLink.active .linkIconWrap {
+  background-color: #007bff;
+  color: #fff;
+}
+.linkTextWrap {
+  display: flex;
+  flex-direction: column;
+}
+.linkLabel {
+  font-weight: 500;
+  color: #343a40;
+}
+.navLink.active .linkLabel {
+  color: #0056b3;
+}
+.linkDesc {
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+/* Single Link (for Dashboard) */
+.singleLink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #495057;
+  text-decoration: none;
+}
+.singleLink:hover {
+  background-color: #f1f3f5;
+}
+.singleLink.active {
+  background-color: rgba(0, 123, 255, 0.1);
+  color: #007bff;
+}
+.singleLink .linkIconWrap {
+    font-size: 1.1rem;
+    color: #868e96;
+}
+.singleLink.active .linkIconWrap {
+    color: #007bff;
+}
+
+/* Nav Actions & Profile Menu */
+.navActions {
+  display: flex;
+  align-items: center;
+  padding-left: 0.5rem;
+  margin-left: 0.5rem;
+  border-left: 1px solid #dee2e6;
+}
+
+.profileMenu {
+  position: relative;
+}
+
+.profileToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.35rem;
+  margin-left: 0.5rem;
+  border-radius: 50px;
+  transition: background-color 0.2s;
+  min-height: 42px;
+}
+.profileToggle:hover {
+  background-color: #f1f3f5;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e9ecef;
+}
+
+.username {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #343a40;
+}
+
+.profileChevron {
+  font-size: 0.8rem;
+  color: #6c757d;
+  transition: transform 0.2s ease;
+}
+.profileChevron.open {
+  transform: rotate(180deg);
+}
+
+.profileDropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  border: 1px solid #e9ecef;
+  width: 260px;
+  z-index: 1050;
+  padding: 0.5rem 0;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.profileInfo {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid #e9ecef;
+  margin-bottom: 0.5rem;
+}
+.profileInfo p {
+  margin: 0;
+  line-height: 1.4;
+}
+.profileName {
+  font-weight: 600;
+  color: #343a40;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profileEmail {
+  font-size: 0.8rem;
+  color: #6c757d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profileLink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.9rem;
+  color: #495057;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.profileLink:hover {
+  background-color: #f8f9fa;
+  color: #212529;
+}
+
+.profileDropdown .logoutButton {
+  border: none;
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 0;
+  padding: 0.75rem 1.25rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid #e9ecef;
+  color: #dc3545;
+  font-weight: 500;
+}
+.profileDropdown .logoutButton:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+
+/* Mobile Styles */
+.menuToggle {
+  display: none;
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+.bar {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: #343a40;
+  border-radius: 2px;
+  position: absolute;
+  left: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.bar:nth-child(1) { top: 6px; }
+.bar:nth-child(2) { top: 11px; }
+.bar:nth-child(3) { top: 16px; }
+
+.toggleActive .bar:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.toggleActive .bar:nth-child(2) { opacity: 0; }
+.toggleActive .bar:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+@media (max-width: 1024px) {
+  .navGroup, .singleLink {
+    display: none;
+  }
+  .navActions {
+    border-left: none;
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .menuToggle {
+    display: block;
+  }
+  .navMenu {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    border-top: 1px solid #e5e7eb;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+    transform: translateY(-10px);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .navMenu.menuOpen {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+  }
+  .navLinks {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0.5rem;
+  }
+  
+  /* Show dropdown items directly on mobile */
+  .navGroup {
+      display: block;
+  }
+  .groupToggle {
+      width: 100%;
+      justify-content: space-between;
+      padding: 1rem;
+  }
+  .dropdown {
+      all: unset; 
+      display: none;
+      width: 100%;
+  }
+  .navGroup.groupOpen .dropdown {
+      display: block;
+      margin-top: 0.5rem;
+  }
+  .dropdownHeader {
+      display: none;
+  }
+  .dropdownGrid {
+      grid-template-columns: 1fr;
+      padding: 0 0 0 1rem;
+  }
+  .navLink {
+      padding: 0.75rem 0;
+  }
+   .navLink.active::before {
+      left: -1rem; /* Adjust position for mobile padding */
+  }
+
+  /* Show other items in mobile menu */
+  .singleLink {
+      display: flex;
+      padding: 1rem;
+  }
+  
+  /* The old logout button was repurposed inside profile menu. If you need a global one on mobile, style it here. */
+}
+
+@media (max-width: 768px) {
+    .navbarBrand {
+        gap: 0.5rem;
+    }
+    .logoWrapper {
+        width: 40px;
+        height: 40px;
+    }
+    .brandMain {
+        font-size: 1.1rem;
+    }
+    .navContainer {
+        padding: 0.5rem 1rem;
+    }
 }

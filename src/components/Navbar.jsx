@@ -111,6 +111,9 @@ const Navbar = () => {
                 Live Service
               </NavLink>
             </li>
+            <li>
+              <NavLink to="/academy" className={styles.navLink} onClick={closeAll}>Academy</NavLink>
+            </li>
 
             {/* Resources Dropdown */}
             <li 
@@ -161,7 +164,7 @@ const Navbar = () => {
               <div className={`${styles.dropdownContent} ${activeDropdown === 'connect' ? styles.show : ''}`}>
                 <NavLink to="/give" onClick={closeAll}>Give / Support</NavLink>
                 <NavLink to="/church-department" onClick={closeAll}>Departments & Ministries</NavLink>
-                <NavLink to="/academy" onClick={closeAll}>K56 Academy</NavLink>
+                
               </div>
             </li>
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../supabaseClient';
-import * as Icons from 'lucide-react';
+import { Sparkles, ArrowDown, SlidersHorizontal, Search, X, ArrowRight, AlertCircle, ChevronRight, Star } from '../icons';
 import styles from '../styles/ChurchDepartment.module.css';
 import { STATIC_MINISTRIES } from '../data/ministries';
 import Seo from '../components/Seo';
@@ -175,16 +175,16 @@ const ChurchDepartment = () => {
 
             <div className={styles.mobileActions}>
                 <a href="#directory-grid" className={styles.cnnMobileBtn}>
-                    <Icons.ArrowDown size={16} /> View Directory
+                    <ArrowDown size={16} /> View Directory
                 </a>
                 <button className={styles.mobileFilterBtn} onClick={() => setIsToolbarExpanded(!isToolbarExpanded)}>
-                    <Icons.SlidersHorizontal size={16} /> Filter & Search
+                    <SlidersHorizontal size={16} /> Filter & Search
                 </button>
             </div>
 
             <div className={`${styles.filterToolbar} ${isToolbarExpanded ? styles.toolbarExpanded : ''}`}>
               <div className={styles.searchBox}>
-                <Icons.Search size={16} className={styles.searchIcon} />
+                <Search size={16} className={styles.searchIcon} />
                 <input 
                   type="text" 
                   placeholder="Search departments..." 
@@ -194,7 +194,7 @@ const ChurchDepartment = () => {
                 />
                 {searchQuery && (
                   <button onClick={() => setSearchQuery('')} className={styles.clearBtn}>
-                    <Icons.X size={14} />
+                    <X size={14} />
                   </button>
                 )}
               </div>
@@ -237,7 +237,7 @@ const ChurchDepartment = () => {
                         {leadDepartment.description}
                       </p>
                       <span className={styles.leadAction}>
-                        Read Full Dispatch <Icons.ArrowRight size={16} />
+                        Read Full Dispatch <ArrowRight size={16} />
                       </span>
                     </div>
                   </Link>
@@ -249,7 +249,7 @@ const ChurchDepartment = () => {
                   Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
                 ) : departmentsForGrid.length === 0 ? (
                   <div className={styles.noResults}>
-                    <Icons.AlertCircle size={32} />
+                    <AlertCircle size={32} />
                     <h3>No departments match your filter</h3>
                     <p>Try clearing your search terms or choosing another category.</p>
                     <button onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }} className={styles.resetBtn}>
@@ -287,7 +287,7 @@ const ChurchDepartment = () => {
                                 {dept.description}
                               </p>
                               <span className={styles.cardAction}>
-                                Learn More <Icons.ChevronRight size={15} />
+                                Learn More <ChevronRight size={15} />
                               </span>
                             </div>
                           </Link>
@@ -301,7 +301,7 @@ const ChurchDepartment = () => {
             
             <aside className={styles.sidebar}>
               <div className={styles.sidebarHeader}>
-                <Icons.Star size={20} className={styles.sidebarIcon} />
+                <Star size={20} className={styles.sidebarIcon} />
                 <h3>Featured Ministries</h3>
               </div>
               <div className={styles.sideCardsContainer}>
